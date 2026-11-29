@@ -60,6 +60,8 @@ function paperSearchFields(paper, tags) {
     ...['abstract', 'abstractZh', 'sourceUrl'].map(field => ({field, text: paper[field], weight: 3})),
     ...(paper.links || []).map(link => ({ field: 'links', text: `${link.title || ''} ${link.url || ''}`, weight: 3 })),
     { field: 'conversation', text: paper.conversation, weight: 1 },
+    // 管理页临时拼上的“这篇的高亮原文 + 笔记”，不存库
+    { field: 'annotations', text: paper.annotationText, weight: 4 },
     ...(paper.clips || (paper.clip ? [paper.clip] : [])).map(clip => ({ field: 'clip', clipId: clip.id, text: clip.markdown, weight: 1 })),
     ...linked.map(tag => ({ field: 'description', text: tag.description, weight: 1 }))
   ].filter(item => typeof item.text === 'string' && item.text.trim());

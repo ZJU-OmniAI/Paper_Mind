@@ -7,6 +7,7 @@ import { handleApi } from "./storage.js";
 import { renderWorkflowLabels } from "./workflow-ui.js";
 import { createResearchWorkspace } from "./research-ui.js";
 import { createTagAnalysis } from "./tag-analysis-ui.js";
+import { createAnnotationsUi } from "./annotations-ui.js";
 
 const VALUE_SCORE_LABELS = {
   zh: {
@@ -230,6 +231,7 @@ const translations = {
     language: "语言",
     library: "论文录入",
     papers: "论文库",
+    notes: "笔记",
     paperDetail: "论文详情",
     search: "智能检索",
     topics: "研究主题包",
@@ -502,6 +504,7 @@ const translations = {
     language: "Language",
     library: "Add Paper",
     papers: "Paper Library",
+    notes: "Notes",
     paperDetail: "Paper Detail",
     search: "Smart Search",
     topics: "Topic Packs",
@@ -1650,6 +1653,7 @@ function applyLanguage() {
   setText(".brand p", t("appSubtitle"));
   document.querySelector('[data-view="library"]').textContent = t("library");
   document.querySelector('[data-view="papers"]').textContent = t("papers");
+  document.querySelector('[data-view="notes"]').textContent = t("notes");
   document.querySelector('[data-view="search"]').textContent = t("search");
   document.querySelector('[data-view="topics"]').textContent = t("topics");
   document.querySelector('[data-view="research"]').textContent = t("research");
@@ -1790,6 +1794,7 @@ const citationDelay = () => delay(CITATION_REFRESH_DELAY_MS + Math.floor(Math.ra
 
 async function loadState() {
   const payload = await api("/api/state");
+  await annotationsUi.load().catch((err) => console.warn("读取高亮笔记失败", err?.message || err));
   state.papers = payload.papers || [];
   state.tags = payload.tags || [];
   state.topicPacks = payload.topicPacks || [];
@@ -2160,6 +2165,7 @@ function renderTagCurationStatus() {
 }
 
 function renderSettings() {
+  annotationsUi.renderSettings();
   const cfg = state.config;
   for (const id of ["bridgeUrl", "claudeModel", "codexModel", "customModel", "customBaseUrl"]) document.getElementById(id).value = cfg[id] || "";
   document.getElementById("bridgeToken").placeholder = cfg.hasBridgeToken ? ui("已保存，留空不修改", "Saved; leave blank to keep") : ui("粘贴桥接终端显示的连接码", "Paste the token printed by the bridge");
@@ -2190,7 +2196,7 @@ function renderSettings() {
 
 function renderPapers(target = els.paperList, papers = state.papers) {
   const filter = target === els.paperList ? els.paperFilter.value.trim().toLowerCase() : "";
-  const visible = papers.filter((paper) => paperSearchScore(paper, state.tags, filter) > 0).slice(0, 30);
+  const visible = papers.filter((paper) => paperSearchScore(annotationsUi.searchable(paper), state.tags, filter) > 0).slice(0, 30);
   if (!visible.length) {
     target.innerHTML = `<div class="empty">${escapeHtml(t("noPapers"))}</div>`;
     return;
@@ -2421,7 +2427,7 @@ function renderPaperLibrary() {
     matches = candidates.filter(match=>tagMatch(paperById(match.paperId)));
     papers = matches.map(match=>paperById(match.paperId));
   } else {
-    const scored = state.papers.filter(baseMatch).map(paper=>({paper, score:paperSearchScore(paper,state.tags,query)})).filter(item=>item.score>0);
+    const scored = state.papers.filter(baseMatch).map(paper=>({paper, score:paperSearchScore(annotationsUi.searchable(paper),state.tags,query)})).filter(item=>item.score>0);
     basePapers = query ? scored.sort((a,b)=>b.score-a.score).map(item=>item.paper) : sortPapersForLibrary(scored.map(item=>item.paper));
     papers = basePapers.filter(tagMatch);
   }
@@ -3047,6 +3053,7 @@ function renderClipSections(paper) {
     section.querySelector(".clip-body").innerHTML = applyClipAssets(renderMarkdown(clip.markdown), urlMap);
     updateClipCollapse(section, clip.id);
   }
+  annotationsUi.paintClips(paper);
   renderClipWarning(paper);
 }
 
@@ -3160,6 +3167,7 @@ function renderPaperDetail(paperId) {
   setPaperDetailEditMode(state.paperDetailEditing);
   renderSimilarResults(els.tagSimilarPaperList, localSimilarPapers(paper.id), t("similarEmpty"));
   renderLlmSimilarSection(paper);
+  annotationsUi.renderPaper(paper);
 }
 
 function tagInputRow(value = "", placeholder = "") {
@@ -3548,9 +3556,10 @@ function searchEvidenceHtml(paper, query, selectedTagIds) {
   const labels = {
     title:['标题','Title'], tags:['标签 / 别名','Tags / aliases'], authors:['作者','Authors'], year:['年份','Year'], venue:['发表出处','Venue'],
     abstract:['摘要','Abstract'], abstractZh:['中文摘要','Translated abstract'], sourceUrl:['来源','Source'], links:['关联资料','Linked material'],
-    conversation:['你的笔记','Your notes'], clip:['剪藏正文','Clipped text'], description:['标签说明','Tag description']
+    conversation:['你的笔记','Your notes'], clip:['剪藏正文','Clipped text'], description:['标签说明','Tag description'],
+    annotations:['你的高亮与笔记','Your highlights']
   };
-  const evidence = paperSearchEvidence(paper, state.tags, query);
+  const evidence = paperSearchEvidence(annotationsUi.searchable(paper), state.tags, query);
   const matchedTags = paperTags(paper).filter(tag => selectedTagIds.includes(tag.id));
   if (!evidence.length && !matchedTags.length) return '';
   return `<div class="search-evidence">${matchedTags.length ? `<p><strong>${ui('命中标签', 'Matched tags')}</strong> ${matchedTags.map(tag=>escapeHtml(tag.name)).join(' · ')}</p>` : ''}${evidence.map(item => `<p><strong>${ui(...labels[item.field])}</strong> ${highlightHtml(item.text, query)}</p>`).join('')}</div>`;
@@ -3683,6 +3692,7 @@ function switchView(name) {
   tagAnalysis.setActive(name === "tags");
   if (name === "settings") autoRefreshModelCatalogs();
   if (name === "research") researchWorkspace.render();
+  annotationsUi.setNotesActive(name === "notes");
 }
 
 function manualTagInputs() {
@@ -4614,10 +4624,12 @@ document.body.addEventListener("click", async (event) => {
   if (deletePaperButton) {
     const paper = paperById(deletePaperButton.dataset.deletePaperId);
     if (!paper) return;
+    const highlightCount = annotationsUi.count(paper.id);
     const confirmed = window.confirm(
-      state.language === "en"
+      (state.language === "en"
         ? `Delete paper "${paper.title}"? Tags that are still linked to other papers will be kept.`
-        : `删除论文「${paper.title}」？仍关联其他论文的标签会保留。`
+        : `删除论文「${paper.title}」？仍关联其他论文的标签会保留。`) +
+        (highlightCount ? (state.language === "en" ? `\n\nIts ${highlightCount} highlight(s) and notes will be deleted too.` : `\n\n这篇的 ${highlightCount} 条高亮笔记也会一起删除。`) : "")
     );
     if (!confirmed) return;
 
@@ -5169,6 +5181,7 @@ resetTopicForm();
 // 打开管理页时让后台补跑没存成的剪藏图片（service worker 被回收过就会卡在 pending）
 chrome.runtime?.sendMessage?.({ type: "clip-archive-sweep" })?.catch?.(() => {});
 const tagAnalysis = createTagAnalysis({ getState: () => state, api, openPaper: showPaper, toast, syncLibrary: () => syncState({ force: true }) });
+const annotationsUi = createAnnotationsUi({ getState: () => state, api, toast, openPaper: showPaper, renderMarkdown, escapeHtml, onChange: () => renderPaperLibrary(), syncLibrary: () => syncState({ force: true, render: true }) });
 const researchWorkspace = createResearchWorkspace({
   root: document.getElementById("view-research"), getState: () => state, api,
   refresh: () => syncState({ force: true }), openPaper: showPaper, toast

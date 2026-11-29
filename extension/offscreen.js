@@ -79,6 +79,12 @@ async function handle(message) {
     return { objectUrl: publish(blob), dataUrl: await blobToDataUrl(blob), mime: blob.type || "", size: blob.size };
   }
 
+  // 每日备份：整库 JSON 可能好几 MB，data: 地址会撞上 Chrome 2MB 的长度上限，这里转成 blob: 地址
+  if (message.type === "text-blob") {
+    const blob = new Blob([String(message.text || "")], { type: message.mime || "application/json" });
+    return { objectUrl: publish(blob), size: blob.size };
+  }
+
   if (message.type === "clip-blob-release") {
     for (const objectUrl of message.objectUrls || []) {
       if (liveUrls.delete(objectUrl)) URL.revokeObjectURL(objectUrl);

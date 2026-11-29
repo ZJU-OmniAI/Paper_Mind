@@ -10,5 +10,14 @@
   },
   "actionTitle": {
     "message": "保存到 Paper_Mind（论文 / 网页剪藏）"
+  },
+  "cmdHighlight": {
+    "message": "高亮选中的文字"
+  },
+  "cmdNotesPanel": {
+    "message": "打开或收起本页笔记栏"
+  },
+  "cmdMarginNotes": {
+    "message": "在两侧显示全部笔记 / 点到才显示"
   }
 }

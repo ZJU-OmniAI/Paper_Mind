@@ -11,6 +11,8 @@ import { generationTimeoutMs, tagAnalysisTimeoutMs, researchTimeoutMs } from './
 import { createResearchReport, exploreResearchReport, chatWithResearchReport, validateResearchReports } from "./research.js";
 import { preparePaperGraphInput, paperGraphSource, reconcilePaperGraphs, generatePaperGraph, validateImportedPaperGraph, graphCoverage } from "./paper-graph.js";
 import { tagAnalysisSource, prepareTagAnalysis, reconcileTagAnalyses, generateMethodProfile, generateTagSynthesis, validateImportedTagAnalysis, TAG_ANALYSIS_VISUAL_VERSION } from "./tag-analysis.js";
+// 高亮笔记的共用核心（普通脚本，挂在 globalThis 上，网页划线脚本也用同一份）
+import "./annotation-core.js";
 
 const DEFAULT_CONFIG = {
   ...EXTRA_DEFAULTS,
@@ -232,12 +234,15 @@ const STORE_KEY = "paperTagStore";
 const CONFIG_KEY = "paperTagConfig";
 const MIGRATION_KEY = "paperTagIndexedDbMigrationComplete";
 const DB_NAME = "paperTagLibrary";
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 const PAPER_STORE = "papers";
 const TAG_STORE = "tags";
 const META_STORE = "meta";
 const TOPIC_PACK_STORE = "topicPacks";
 const CLIP_ASSET_STORE = "clipAssets";
+// 高亮笔记单独一张表：划线是高频小写入，来自网页、PDF 阅读器、管理页三处，
+// 每条单独存，不跟着整库读写，也就不会被“整库写回”覆盖
+const ANNOTATION_STORE = "annotations";
 const UNSORTED_TAG_ID = "system-unsorted";
 const UNSORTED_TAG_NAME = "待归类";
 const DEFAULT_VALUE_SCORE = 3;
@@ -303,6 +308,13 @@ function openDatabase() {
       if (!db.objectStoreNames.contains(CLIP_ASSET_STORE)) {
         const store = db.createObjectStore(CLIP_ASSET_STORE, { keyPath: "id" });
         store.createIndex("paperId", "paperId", { unique: false });
+      }
+      if (!db.objectStoreNames.contains(ANNOTATION_STORE)) {
+        const store = db.createObjectStore(ANNOTATION_STORE, { keyPath: "id" });
+        // 一条高亮可能有好几个“网页身份”（地址、公众号 biz+mid+idx、PDF 指纹…），任何一个都能查到它
+        store.createIndex("docKeys", "docKeys", { unique: false, multiEntry: true });
+        store.createIndex("paperId", "paperId", { unique: false });
+        store.createIndex("updatedAt", "updatedAt", { unique: false });
       }
     };
     request.onsuccess = () => resolve(request.result);
@@ -520,8 +532,15 @@ function normalizeOneClip(input, index) {
     assetError: String(input.assetError || ""),
     // 图片存盘位置：assetDir 是相对下载目录的文件夹，assets[].file 是绝对路径（渲染时用它拼 file://）
     assetDir: String(input.assetDir || ""),
-    assets
+    assets,
+    // 剪藏时网页提供的“身份”（公众号短链 / 长链 / 文章编号）：在剪藏正文里划的线，原网页换个地址打开也认得
+    ...clipDocKeys(input.docKeys)
   };
+}
+
+function clipDocKeys(value) {
+  const keys = uniq((Array.isArray(value) ? value : []).map((key) => String(key || "").trim()).filter((key) => key.length <= 600)).slice(0, 12);
+  return keys.length ? { docKeys: keys } : {};
 }
 
 function normalizeClips(paper) {
@@ -1901,6 +1920,500 @@ async function deleteClipAssets(paperId) {
   }
 }
 
+/* ----- 高亮笔记（单独一张表，见 ANNOTATION_STORE） -----
+   一条高亮 = 哪份材料（docKeys）+ 原文锚点（quote/position，PDF 另有页码和页内坐标）+ 颜色 + 笔记。
+   网页上划的由 background 收到 content script 的消息后调这里；PDF 由 LLM_in_PDF 阅读器发消息过来；
+   管理页走 handleApi 的 /api/annotations。 */
+
+const Annot = globalThis.PaperMindAnnot;
+// 给网页里的划线脚本看的“哪些网页有高亮”的小目录：它直接读 chrome.storage，
+// 打开一个网页不用唤醒后台、不用开数据库，没有高亮的网页什么都不做
+export const ANNOTATION_INDEX_KEY = "pmAnnotIndex";
+export const ANNOTATION_SETTINGS_KEY = "pmAnnotSettings";
+// 每一页开没开划线笔记：{ docKey: "on" | "off" }，网页脚本直接读
+export const ANNOTATION_PAGES_KEY = "pmAnnotPages";
+const MAX_PAGE_SWITCHES = 3000;
+const ANNOTATION_ID_PATTERN = /^[a-zA-Z0-9_.-]{1,160}$/;
+
+function annotationError(status, message) {
+  const error = new Error(message);
+  error.status = status;
+  return error;
+}
+
+function normalizeAnnotationRect(rect) {
+  const p = Number(rect?.p);
+  if (!Number.isInteger(p) || p < 1 || p > 100000) return null;
+  const values = ["x", "y", "w", "h"].map((key) => Number(rect?.[key]));
+  if (values.some((value) => !Number.isFinite(value))) return null;
+  const [x, y, w, h] = values.map((value) => Math.round(Math.min(2, Math.max(-1, value)) * 1e5) / 1e5);
+  return w > 0 && h > 0 ? { p, x, y, w, h } : null;
+}
+
+// 回原文用的地址：网页是 http(s)，PDF 是 LLM_in_PDF 阅读器的 chrome-extension:// 地址
+function annotationLink(value) {
+  const text = String(value || "").trim().slice(0, 4000);
+  if (!text) return "";
+  if (/^https?:/i.test(text)) return safeWebUrl(text);
+  try {
+    const url = new URL(text);
+    return url.protocol === "chrome-extension:" ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function normalizeAnnotation(input = {}, existing = null, { keepTimes = false } = {}) {
+  const base = existing || {};
+  const pick = (key) => (Object.hasOwn(input, key) ? input[key] : base[key]);
+  const surface = pick("surface") === "pdf" ? "pdf" : "web";
+  const docKeys = uniq((Array.isArray(pick("docKeys")) ? pick("docKeys") : []).map((key) => String(key || "").trim()).filter((key) => key.length <= 600)).slice(0, 12);
+  const quoteIn = pick("quote") || {};
+  const quote = {
+    exact: Annot.collapse(quoteIn.exact).slice(0, Annot.MAX_EXACT),
+    prefix: String(quoteIn.prefix || "").slice(0, 64),
+    suffix: String(quoteIn.suffix || "").slice(0, 64)
+  };
+  const positionIn = pick("position");
+  const position = positionIn && Number.isInteger(positionIn.start) && Number.isInteger(positionIn.end) && positionIn.start >= 0 && positionIn.end > positionIn.start
+    ? { start: positionIn.start, end: positionIn.end }
+    : null;
+  let pdf = null;
+  if (surface === "pdf") {
+    const pdfIn = pick("pdf") || {};
+    const rects = (Array.isArray(pdfIn.rects) ? pdfIn.rects : []).map(normalizeAnnotationRect).filter(Boolean).slice(0, 400);
+    const page = Number.isInteger(pdfIn.page) && pdfIn.page > 0 ? pdfIn.page : rects[0]?.p || 0;
+    pdf = { page, rects, fingerprint: String(pdfIn.fingerprint || "").slice(0, 160) };
+  }
+  const color = Annot.COLOR_IDS.includes(pick("color")) ? pick("color") : Annot.DEFAULT_COLOR;
+  const now = nowIso();
+  const arxivId = String(pick("arxivId") || "").trim();
+  // 从别处同步来的（目前只有 alphaXiv）：记下来源编号，再同步时据此更新而不是重复导入
+  const externalIn = pick("external");
+  const external = externalIn && typeof externalIn === "object" && EXTERNAL_SOURCES.has(externalIn.source)
+    ? {
+        source: externalIn.source,
+        id: String(externalIn.id || "").slice(0, 120),
+        url: safeWebUrl(externalIn.url),
+        color: String(externalIn.color || "").slice(0, 9),
+        hash: String(externalIn.hash || "").slice(0, 40),
+        base: String(externalIn.base || "").slice(0, 40),
+        importedAt: String(externalIn.importedAt || "").slice(0, 40)
+      }
+    : null;
+  return {
+    id: base.id || (ANNOTATION_ID_PATTERN.test(String(input.id || "")) ? input.id : makeId("ann")),
+    surface,
+    docKeys,
+    quote,
+    position,
+    pdf,
+    color,
+    note: String(pick("note") || "").slice(0, 20000),
+    url: annotationLink(pick("url")),
+    canonicalUrl: annotationLink(pick("canonicalUrl")),
+    title: Annot.collapse(pick("title")).slice(0, 300),
+    arxivId: /^[\w./-]{4,40}$/.test(arxivId) ? arxivId : "",
+    paperId: String(pick("paperId") || "").slice(0, 160),
+    clipId: String(pick("clipId") || "").slice(0, 160),
+    createdAt: base.createdAt || (keepTimes && input.createdAt ? String(input.createdAt) : now),
+    updatedAt: keepTimes && input.updatedAt ? String(input.updatedAt) : now,
+    ...(external ? { external } : {})
+  };
+}
+
+const EXTERNAL_SOURCES = new Set(["alphaxiv"]);
+
+// 没划线、只写在整篇论文上的笔记（alphaXiv 有这种）也算有效
+function annotationUsable(annotation) {
+  return Boolean(annotation.docKeys.length && (annotation.quote.exact || annotation.pdf?.rects?.length || annotation.note.trim()));
+}
+
+function contentFingerprint(row) {
+  const text = JSON.stringify([row.color, row.note]);
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(36);
+}
+
+// 同步外部笔记（alphaXiv）：新的加进来并按 arXiv 编号挂到论文上；
+// 外部改过的更新；在 Paper_Mind 里改过笔记或颜色的以 Paper_Mind 为准；外部删掉的这里不删
+export async function importExternalAnnotations(inputs = []) {
+  const stats = { added: 0, updated: 0, unchanged: 0, keptLocal: 0, attached: 0, skipped: 0 };
+  const papers = await readPaperRecords();
+  const existing = new Map((await listAnnotations()).map((row) => [row.id, row]));
+  const now = nowIso();
+  const writes = [];
+  for (const input of inputs) {
+    if (!input?.external || !ANNOTATION_ID_PATTERN.test(String(input.id || ""))) {
+      stats.skipped += 1;
+      continue;
+    }
+    const next = normalizeAnnotation({ ...input, updatedAt: now, external: { ...input.external, importedAt: now } }, null, { keepTimes: true });
+    if (!annotationUsable(next) || !next.external) {
+      stats.skipped += 1;
+      continue;
+    }
+    next.external.base = contentFingerprint(next);
+    const current = existing.get(next.id);
+    if (!current) {
+      const paper = findPaperForAnnotation(papers, next);
+      if (paper) {
+        next.paperId = paper.id;
+        next.clipId = "";
+        stats.attached += 1;
+      }
+      writes.push(next);
+      stats.added += 1;
+      continue;
+    }
+    if (current.external?.hash === next.external.hash) {
+      stats.unchanged += 1;
+      continue;
+    }
+    if (current.external?.base && contentFingerprint(current) !== current.external.base) {
+      stats.keptLocal += 1;
+      continue;
+    }
+    writes.push({ ...current, quote: next.quote, pdf: next.pdf, color: next.color, note: next.note, title: next.title || current.title, external: next.external, updatedAt: now });
+    stats.updated += 1;
+  }
+  await putAnnotations(writes);
+  return stats;
+}
+
+async function annotationTransaction(mode, run) {
+  const db = await openDatabase();
+  try {
+    const transaction = db.transaction([ANNOTATION_STORE], mode);
+    const result = await run(transaction.objectStore(ANNOTATION_STORE));
+    await transactionDone(transaction);
+    return result;
+  } finally {
+    db.close();
+  }
+}
+
+export async function listAnnotations({ paperId } = {}) {
+  const rows = await annotationTransaction("readonly", (store) =>
+    requestToPromise(paperId === undefined ? store.getAll() : store.index("paperId").getAll(String(paperId)))
+  );
+  return (rows || []).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+
+async function annotationsByDocKeys(keys) {
+  const wanted = uniq((keys || []).map((key) => String(key || "").trim())).slice(0, 20);
+  if (!wanted.length) return [];
+  return annotationTransaction("readonly", async (store) => {
+    const index = store.index("docKeys");
+    const lists = await Promise.all(wanted.map((key) => requestToPromise(index.getAll(key))));
+    const byId = new Map();
+    for (const row of lists.flat()) byId.set(row.id, row);
+    return [...byId.values()];
+  });
+}
+
+async function refreshAnnotationIndex() {
+  const rows = await listAnnotations();
+  const index = {};
+  for (const row of rows) {
+    for (const key of row.docKeys || []) {
+      const entry = (index[key] ||= { n: 0, v: "" });
+      entry.n += 1;
+      if (String(row.updatedAt) > entry.v) entry.v = String(row.updatedAt);
+    }
+  }
+  await storageSet({ [ANNOTATION_INDEX_KEY]: index });
+}
+
+async function putAnnotations(rows) {
+  if (!rows.length) return;
+  await annotationTransaction("readwrite", (store) => {
+    for (const row of rows) store.put(row);
+  });
+  await refreshAnnotationIndex();
+}
+
+async function deleteAnnotationIds(ids) {
+  if (!ids.length) return 0;
+  await annotationTransaction("readwrite", (store) => {
+    for (const id of ids) store.delete(id);
+  });
+  await refreshAnnotationIndex();
+  return ids.length;
+}
+
+async function replaceAllAnnotations(rows) {
+  await annotationTransaction("readwrite", (store) => {
+    store.clear();
+    for (const row of rows) store.put(row);
+  });
+  await refreshAnnotationIndex();
+}
+
+async function readPaperRecords() {
+  const db = await openDatabase();
+  try {
+    const transaction = db.transaction([PAPER_STORE], "readonly");
+    const papers = await requestToPromise(transaction.objectStore(PAPER_STORE).getAll());
+    await transactionDone(transaction);
+    return papers || [];
+  } finally {
+    db.close();
+  }
+}
+
+// 论文记录自己的地址 + 每份材料（剪藏）的地址，统一成同一种写法
+function paperIdentityUrls(paper) {
+  return new Set([paper?.sourceUrl, ...paperClips(paper).map((clip) => clip.sourceUrl)].map(normalizeSourceUrl).filter(Boolean));
+}
+
+function annotationIdentityUrls(annotation) {
+  const urls = [annotation.url, annotation.canonicalUrl];
+  if (annotation.arxivId) urls.push(`https://arxiv.org/abs/${annotation.arxivId}`);
+  return new Set(urls.map(normalizeSourceUrl).filter(Boolean));
+}
+
+function clipIdForAnnotation(paper, annotation) {
+  if (annotation.surface === "pdf") return "";
+  const urls = annotationIdentityUrls(annotation);
+  return paperClips(paper).find((clip) => clip.sourceUrl && urls.has(normalizeSourceUrl(clip.sourceUrl)))?.id || "";
+}
+
+function findPaperForAnnotation(papers, annotation) {
+  const urls = annotationIdentityUrls(annotation);
+  if (!urls.size) return null;
+  return papers.find((paper) => [...paperIdentityUrls(paper)].some((url) => urls.has(url))) || null;
+}
+
+// 这一页属于库里哪篇论文：先看同一页已有的高亮挂在哪，再按地址找
+async function resolveAnnotationPaper(annotation) {
+  const siblings = await annotationsByDocKeys(annotation.docKeys);
+  const papers = await readPaperRecords();
+  const sibling = siblings.find((row) => row.paperId && papers.some((paper) => paper.id === row.paperId));
+  if (sibling) {
+    const paper = papers.find((item) => item.id === sibling.paperId);
+    return { paper, clipId: sibling.clipId || clipIdForAnnotation(paper, annotation), siblings };
+  }
+  const paper = findPaperForAnnotation(papers, annotation);
+  return { paper, clipId: paper ? clipIdForAnnotation(paper, annotation) : "", siblings };
+}
+
+export async function createAnnotation(input = {}) {
+  const annotation = normalizeAnnotation({ ...input, id: undefined });
+  if (!annotationUsable(annotation)) throw annotationError(400, "高亮内容为空，没法保存 / Nothing to highlight");
+  if (annotation.paperId) {
+    const papers = await readPaperRecords();
+    const paper = papers.find((item) => item.id === annotation.paperId);
+    const clip = paper && annotation.clipId ? findClip(paper, annotation.clipId) : null;
+    if (!paper) annotation.paperId = annotation.clipId = "";
+    else if (annotation.clipId && !clip) annotation.clipId = "";
+    // 在剪藏正文里划的：带上这份材料已知的全部网页身份，原网页不管用哪种地址打开都能显示
+    if (clip) {
+      const siblings = (await listAnnotations({ paperId: paper.id })).filter((row) => row.clipId === clip.id);
+      annotation.docKeys = uniq([...annotation.docKeys, ...(clip.docKeys || []), ...siblings.flatMap((row) => row.docKeys)]).slice(0, 12);
+    }
+  } else {
+    const { paper, clipId } = await resolveAnnotationPaper(annotation);
+    if (paper) Object.assign(annotation, { paperId: paper.id, clipId });
+  }
+  await putAnnotations([annotation]);
+  return annotation;
+}
+
+export async function getAnnotation(id) {
+  return (await annotationTransaction("readonly", (store) => requestToPromise(store.get(String(id))))) || null;
+}
+
+// surface：网页脚本只能改网页上的高亮，PDF 阅读器只能改 PDF 里的
+export async function updateAnnotation(id, patch = {}, { surface } = {}) {
+  const current = await getAnnotation(id);
+  if (!current || (surface && current.surface !== surface)) throw annotationError(404, "这条高亮已经不存在 / Highlight not found");
+  const allowed = {};
+  if (typeof patch.note === "string") allowed.note = patch.note;
+  if (Annot.COLOR_IDS.includes(patch.color)) allowed.color = patch.color;
+  const next = normalizeAnnotation(allowed, current);
+  await putAnnotations([next]);
+  return next;
+}
+
+export async function deleteAnnotation(id, { surface } = {}) {
+  const current = await getAnnotation(id);
+  if (!current || (surface && current.surface !== surface)) return { deleted: false };
+  await deleteAnnotationIds([current.id]);
+  return { deleted: true, annotation: current };
+}
+
+export async function lookupAnnotations(docKeys) {
+  const rows = await annotationsByDocKeys(docKeys);
+  return rows.sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+}
+
+// 网页上的划线工具条要显示“已收藏 / 未收藏”
+export async function annotationPageStatus({ docKeys = [], url = "", canonicalUrl = "", arxivId = "", surface = "web" } = {}) {
+  const probe = normalizeAnnotation({ docKeys, url, canonicalUrl, arxivId, surface, quote: { exact: "-" } });
+  const { paper, siblings } = await resolveAnnotationPaper(probe);
+  return {
+    paper: paper ? { id: paper.id, title: paper.title } : null,
+    count: siblings.length,
+    unattached: siblings.filter((row) => !row.paperId).length
+  };
+}
+
+// 收藏时：这页先前没收藏时划的线，挂到刚存好的论文下面
+async function attachAnnotationsToPaper(paper, { docKeys = [], clipId = "" } = {}) {
+  if (!paper) return 0;
+  try {
+    const loose = await annotationTransaction("readonly", (store) => requestToPromise(store.index("paperId").getAll("")));
+    if (!loose?.length) return 0;
+    const keys = new Set((Array.isArray(docKeys) ? docKeys : []).map(String));
+    const identity = paperIdentityUrls(paper);
+    const validClip = clipId && findClip(paper, clipId) ? clipId : "";
+    const changed = [];
+    for (const row of loose) {
+      const byKey = row.docKeys.some((key) => keys.has(key));
+      const byUrl = [...annotationIdentityUrls(row)].some((url) => identity.has(url));
+      if (!byKey && !byUrl) continue;
+      const matchedClip = clipIdForAnnotation(paper, row) || (byKey && row.surface === "web" ? validClip : "");
+      changed.push({ ...row, paperId: paper.id, clipId: matchedClip, updatedAt: nowIso() });
+    }
+    await putAnnotations(changed);
+    return changed.length;
+  } catch (err) {
+    console.warn("把高亮挂到论文上失败", err?.message || err);
+    return 0;
+  }
+}
+
+async function deleteAnnotationsForPaper(paperId) {
+  const rows = await listAnnotations({ paperId });
+  return deleteAnnotationIds(rows.map((row) => row.id));
+}
+
+// 材料被删：高亮留在论文下（笔记是用户自己写的，不替他删），只是不再挂在那份材料上
+async function detachAnnotationsFromClip(paperId, clipId) {
+  const rows = (await listAnnotations({ paperId })).filter((row) => row.clipId === clipId);
+  await putAnnotations(rows.map((row) => ({ ...row, clipId: "", updatedAt: nowIso() })));
+}
+
+// 「并入另一篇」：被并入那篇的高亮整体搬过来，材料编号换成新的
+async function moveAnnotationsToPaper(sourceId, host, clipIdMap = new Map()) {
+  const rows = await listAnnotations({ paperId: sourceId });
+  await putAnnotations(rows.map((row) => ({ ...row, paperId: host.id, clipId: clipIdMap.get(row.clipId) || clipIdForAnnotation(host, row), updatedAt: nowIso() })));
+}
+
+// noteDisplay：click = 点到高亮才弹出笔记；all = 在正文两侧排出全部笔记
+// pageMode：manual = 在 Paper_Mind 弹窗里给某一页打开才开（默认）；always = 所有网页都开
+const DEFAULT_ANNOTATION_SETTINGS = { selectionIcon: true, labels: {}, noteDisplay: "click", pageMode: "manual" };
+const PAGE_MODES = new Set(["manual", "always"]);
+const NOTE_DISPLAYS = new Set(["click", "all"]);
+
+export async function setNoteDisplay(noteDisplay) {
+  return writeAnnotationSettings({ noteDisplay });
+}
+
+export async function readAnnotationSettings() {
+  const values = await storageGet([ANNOTATION_SETTINGS_KEY]);
+  const stored = values[ANNOTATION_SETTINGS_KEY] || {};
+  const labels = {};
+  for (const id of Annot.COLOR_IDS) {
+    const label = String(stored.labels?.[id] || "").trim().slice(0, 12);
+    if (label) labels[id] = label;
+  }
+  return {
+    ...DEFAULT_ANNOTATION_SETTINGS,
+    selectionIcon: stored.selectionIcon !== false,
+    labels,
+    noteDisplay: NOTE_DISPLAYS.has(stored.noteDisplay) ? stored.noteDisplay : "click",
+    pageMode: PAGE_MODES.has(stored.pageMode) ? stored.pageMode : "manual"
+  };
+}
+
+// 在某一页打开 / 关掉划线笔记（这一页的所有身份一起记）
+export async function setPageNotes(docKeys, on) {
+  const keys = uniq((Array.isArray(docKeys) ? docKeys : []).map((key) => String(key || "").trim()).filter((key) => key && key.length <= 600)).slice(0, 12);
+  if (!keys.length) throw annotationError(400, "这一页没有可以记的地址");
+  const values = await storageGet([ANNOTATION_PAGES_KEY]);
+  const pages = { ...(values[ANNOTATION_PAGES_KEY] || {}) };
+  for (const key of keys) {
+    delete pages[key];
+    pages[key] = on ? "on" : "off";
+  }
+  // 只留最近的几千条（对象按插入顺序，删掉最早的）
+  const entries = Object.entries(pages);
+  const trimmed = Object.fromEntries(entries.slice(Math.max(0, entries.length - MAX_PAGE_SWITCHES)));
+  await storageSet({ [ANNOTATION_PAGES_KEY]: trimmed });
+  return { enabled: Boolean(on) };
+}
+
+export async function pageNotesEnabled(docKeys) {
+  const values = await storageGet([ANNOTATION_PAGES_KEY, ANNOTATION_INDEX_KEY]);
+  return Annot.notesEnabledFor({ keys: Array.isArray(docKeys) ? docKeys : [], pages: values[ANNOTATION_PAGES_KEY], index: values[ANNOTATION_INDEX_KEY], settings: await readAnnotationSettings() });
+}
+
+async function writeAnnotationSettings(body = {}) {
+  const current = await readAnnotationSettings();
+  const next = {
+    selectionIcon: typeof body.selectionIcon === "boolean" ? body.selectionIcon : current.selectionIcon,
+    noteDisplay: NOTE_DISPLAYS.has(body.noteDisplay) ? body.noteDisplay : current.noteDisplay,
+    pageMode: PAGE_MODES.has(body.pageMode) ? body.pageMode : current.pageMode,
+    labels: {}
+  };
+  const labels = body.labels && typeof body.labels === "object" ? body.labels : current.labels;
+  for (const id of Annot.COLOR_IDS) {
+    const label = String(labels?.[id] || "").trim().slice(0, 12);
+    if (label) next.labels[id] = label;
+  }
+  await storageSet({ [ANNOTATION_SETTINGS_KEY]: next });
+  return next;
+}
+
+function validateImportedAnnotations(rows) {
+  if (rows === undefined) return;
+  const fail = () => { throw new Error("导入文件里的高亮笔记格式不对，原有数据未修改"); };
+  if (!Array.isArray(rows)) fail();
+  const ids = new Set();
+  for (const row of rows) {
+    if (!row || typeof row !== "object" || !ANNOTATION_ID_PATTERN.test(String(row.id || "")) || ids.has(row.id)) fail();
+    if (!Array.isArray(row.docKeys) || row.docKeys.some((key) => typeof key !== "string")) fail();
+    ids.add(row.id);
+  }
+}
+
+// 管理页的接口。放在 handleApi 读整库之前处理：高亮的读写用不着整库
+async function handleAnnotationApi(method, url, options) {
+  if (url.pathname === "/api/annotation-settings") {
+    if (method === "GET") return response(200, await readAnnotationSettings());
+    if (method === "POST") return response(200, await writeAnnotationSettings(await parseBody(options)));
+  }
+  // 弹窗：这页（或这篇 PDF）有几条还没挂到论文上的高亮，保存时会一起挂上
+  if (method === "POST" && url.pathname === "/api/annotations/loose-count") {
+    const body = await parseBody(options);
+    const loose = await annotationTransaction("readonly", (store) => requestToPromise(store.index("paperId").getAll("")));
+    const keys = new Set((Array.isArray(body.docKeys) ? body.docKeys : []).map(String));
+    const target = normalizeSourceUrl(body.url);
+    const count = (loose || []).filter((row) => row.docKeys.some((key) => keys.has(key)) || (target && annotationIdentityUrls(row).has(target))).length;
+    return response(200, { count });
+  }
+  if (url.pathname === "/api/annotations") {
+    if (method === "GET") {
+      const paperId = url.searchParams.get("paperId");
+      return response(200, { annotations: await listAnnotations(paperId === null ? {} : { paperId }) });
+    }
+    if (method === "POST") return response(201, { annotation: await createAnnotation(await parseBody(options)) });
+  }
+  const match = url.pathname.match(/^\/api\/annotations\/([^/]+)$/);
+  if (match) {
+    const id = decodeURIComponent(match[1]);
+    if (method === "PUT") return response(200, { annotation: await updateAnnotation(id, await parseBody(options)) });
+    if (method === "DELETE") return response(200, await deleteAnnotation(id));
+  }
+  return response(404, { error: "Not found" });
+}
+
 async function indexedDbHasLibraryData() {
   const db = await openDatabase();
   try {
@@ -2472,6 +2985,7 @@ function validateImportedStore(store) {
 export async function handleApi(path, options = {}) {
   const method = (options.method || "GET").toUpperCase();
   const url = new URL(path, "https://extension.local");
+  if (url.pathname.startsWith("/api/annotation")) return handleAnnotationApi(method, url, options);
   const { store, config } = await readAll();
 
   const paperAnalysisMatch = url.pathname.match(/^\/api\/tags\/([^/]+)\/paper-analysis$/);
@@ -2542,9 +3056,9 @@ export async function handleApi(path, options = {}) {
     return response(200, {
       exportedAt: nowIso(),
       format: "paper-mind-store",
-      version: 3,
+      version: 4,
       storage: "indexeddb",
-      store
+      store: { ...store, annotations: await listAnnotations() }
     });
   }
 
@@ -2555,6 +3069,7 @@ export async function handleApi(path, options = {}) {
       return response(400, { error: "导入文件格式不正确" });
     }
     validateImportedStore(importedStore);
+    validateImportedAnnotations(importedStore.annotations);
     const nextStore = {
       papers: importedStore.papers,
       tags: importedStore.tags,
@@ -2583,6 +3098,14 @@ export async function handleApi(path, options = {}) {
     }
     reconcileTagAnalyses(nextStore, analysisReconcileOptions(config));
     await writeStore(nextStore);
+    if (Array.isArray(importedStore.annotations)) {
+      await replaceAllAnnotations(importedStore.annotations.map((row) => normalizeAnnotation(row, null, { keepTimes: true })).filter(annotationUsable));
+    } else {
+      // 旧备份里没有高亮笔记：现有笔记不删，只是挂着的论文已不在时改成“未收藏”
+      const paperIds = new Set(nextStore.papers.map((paper) => paper.id));
+      const orphaned = (await listAnnotations()).filter((row) => row.paperId && !paperIds.has(row.paperId));
+      await putAnnotations(orphaned.map((row) => ({ ...row, paperId: "", clipId: "", updatedAt: nowIso() })));
+    }
     notifyBackground('auto-update-paper-analyses', '');
     return response(200, { ...nextStore, config: publicConfig(config) });
   }
@@ -2710,7 +3233,7 @@ export async function handleApi(path, options = {}) {
     const body = await parseBody(options);
     const title = stripSiteTitleSuffix(body.title);
     const sourceUrl = canonicalSourceUrl(extractSourceUrl(body));
-    const incomingClip = normalizeIncomingClip(body.clip, { title, sourceUrl });
+    const incomingClip = normalizeIncomingClip(body.clip ? { ...body.clip, docKeys: body.annotationKeys } : null, { title, sourceUrl });
 
     // 直接并进指定的那条记录：popup 里选了"这是《XXX》的解读"，或者"库里已有这篇论文的解读"
     if (body.mergeIntoPaperId) {
@@ -2740,6 +3263,7 @@ export async function handleApi(path, options = {}) {
       host.updatedAt = nowIso();
       markTagsStale(store);
       await writeStore(store);
+      await attachAnnotationsToPaper(host, { docKeys: body.annotationKeys, clipId: attached?.id || "" });
       if (attached?.imageCount) notifyBackground("clip-archive-images", host.id, attached.id);
       if (promote && host.abstract) notifyBackground("auto-translate-abstract", host.id);
       return response(200, {
@@ -2778,6 +3302,7 @@ export async function handleApi(path, options = {}) {
       existingPaper.updatedAt = nowIso();
       markTagsStale(store);
       await writeStore(store);
+      await attachAnnotationsToPaper(existingPaper, { docKeys: body.annotationKeys, clipId: attached?.id || "" });
       if (attached?.imageCount) notifyBackground("clip-archive-images", existingPaper.id, attached.id);
       if (missingCoreBibliography(existingPaper)) notifyBackground("auto-fill-bibliography", existingPaper.id);
       return response(200, { paper: existingPaper, papers: store.papers, tags: store.tags, meta: store.meta, duplicate: true, duplicateMerged: duplicateAction === "merge" });
@@ -2801,6 +3326,7 @@ export async function handleApi(path, options = {}) {
     setPaperTags(store, paper, body.manualTags);
     markTagsStale(store);
     await writeStore(store);
+    await attachAnnotationsToPaper(paper, { docKeys: body.annotationKeys, clipId: incomingClip?.id || "" });
     notifyBackground("auto-translate-abstract", paper.id);
     notifyBackground("auto-recommend-similar", paper.id);
     // popup 里的联网补全可能还没回来用户就点了保存：缺作者/年份就交给后台再查一次
@@ -3013,17 +3539,20 @@ export async function handleApi(path, options = {}) {
       paper.clips = paperClips(paper).filter((item) => item.id !== clipId);
       paper.updatedAt = nowIso();
       await writeStore(store);
+      await detachAnnotationsFromClip(paperId, clipId);
       // 磁盘上的图片文件留着，用户自己的存档不替他删
       return response(200, { paper, papers: store.papers, removedClipId: clipId, assetDir: clip.assetDir || "" });
     }
 
     const body = await parseBody(options);
     let markdownChanged = false;
+    let clipRemoved = false;
     if (typeof body.title === "string") clip.title = body.title.trim();
     if (typeof body.markdown === "string") {
       const markdown = body.markdown.trim();
       if (!markdown) {
         paper.clips = paperClips(paper).filter((item) => item.id !== clipId);
+        clipRemoved = true;
       } else if (markdown !== clip.markdown) {
         clip.markdown = markdown;
         clip.textLength = clipPlainText(markdown).length;
@@ -3033,6 +3562,7 @@ export async function handleApi(path, options = {}) {
     }
     paper.updatedAt = nowIso();
     await writeStore(store);
+    if (clipRemoved) await detachAnnotationsFromClip(paperId, clipId);
     // 正文改过可能多出新图，补一轮存档
     if (markdownChanged && clip.imageCount) notifyBackground("clip-archive-images", paperId, clipId);
     return response(200, { paper, papers: store.papers });
@@ -3049,9 +3579,13 @@ export async function handleApi(path, options = {}) {
     if (!host || !source) return response(404, { error: "论文不存在" });
     if (host.id === source.id) return response(400, { error: "不能并入自己" });
 
+    const clipIdMap = new Map();
     for (const clip of paperClips(source)) {
       const moved = attachClip(host, { ...clip, id: makeId("clip") });
       if (moved) attachClipLink(host, moved);
+      // 同一来源 host 那份更全时 attachClip 不动它，高亮就挂到 host 的那份上
+      const target = moved || paperClips(host).find((item) => item.sourceUrl && normalizeSourceUrl(item.sourceUrl) === normalizeSourceUrl(clip.sourceUrl));
+      if (target) clipIdMap.set(clip.id, target.id);
     }
     // 源论文没有剪藏正文时，至少把它的来源链接留成一条外部资料
     if (!paperClips(source).length && source.sourceUrl) {
@@ -3074,6 +3608,7 @@ export async function handleApi(path, options = {}) {
     rebuildPaperTagLinks(store);
     markTagsStale(store);
     await writeStore(store);
+    await moveAnnotationsToPaper(sourceId, host, clipIdMap);
     await deleteClipAssets(sourceId).catch(() => {});
     for (const clip of paperClips(host)) {
       if (clip.imageCount && clip.assetStatus !== "done") notifyBackground("clip-archive-images", host.id, clip.id);
@@ -3168,7 +3703,9 @@ export async function handleApi(path, options = {}) {
     await writeStore(store);
     // 剪藏图片单独存在另一张表，跟着论文一起删掉，否则会一直占着空间
     await deleteClipAssets(paperId).catch(() => {});
-    return response(200, { deletedPaperId: paperId, papers: store.papers, tags: store.tags, meta: store.meta });
+    // 管理页删除前已经提示过这篇有几条高亮笔记
+    const deletedAnnotations = await deleteAnnotationsForPaper(paperId);
+    return response(200, { deletedPaperId: paperId, deletedAnnotations, papers: store.papers, tags: store.tags, meta: store.meta });
   }
 
   if (method === "PUT" && paperMatch) {

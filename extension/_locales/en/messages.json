@@ -10,5 +10,14 @@
   },
   "actionTitle": {
     "message": "Save to Paper_Mind (paper / web clip)"
+  },
+  "cmdHighlight": {
+    "message": "Highlight the selected text"
+  },
+  "cmdNotesPanel": {
+    "message": "Show or hide the notes on this page"
+  },
+  "cmdMarginNotes": {
+    "message": "Show all notes in the margins / only on click"
   }
 }

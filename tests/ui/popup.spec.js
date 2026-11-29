@@ -6,7 +6,7 @@ const ABSTRACT = 'Long-form video understanding is complicated by the high redun
 const feed = entries => `<?xml version='1.0' encoding='UTF-8'?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">${entries.map(([id, title, comment]) => `<entry><id>http://arxiv.org/abs/${id}v3</id><title>${title}</title><summary>${ABSTRACT}</summary><published>2024-05-29T15:49:09Z</published><arxiv:comment>${comment}</arxiv:comment><author><name>Ziyang Wang</name></author><author><name>Shoubin Yu</name></author><author><name>Elias Stengel-Eskin</name></author></entry>`).join('')}</feed>`;
 
 // tab：当前标签页；page：注入脚本的返回值，null 表示像别的扩展页面那样不允许注入
-async function openPopup(browserPage, { tab, page = null, delayMs = 0, entries = [['2405.19209', TITLE, 'CVPR 2025; Project page: https://videotree2024.github.io/']] }) {
+async function openPopup(browserPage, { tab, page = null, delayMs = 0, entries = [['2405.19209', TITLE, 'CVPR 2025; Project page: https://videotree2024.github.io/']], pageNotes = null }) {
   const errors = [];
   browserPage.on('pageerror', error => errors.push(error.message));
   const requests = [];
@@ -16,18 +16,25 @@ async function openPopup(browserPage, { tab, page = null, delayMs = 0, entries =
     await route.fulfill({ status: 200, contentType: 'application/atom+xml', headers: { 'access-control-allow-origin': '*' }, body: feed(entries) });
   });
   await browserPage.route('https://api.semanticscholar.org/**', route => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"data":[]}' }));
-  await browserPage.addInitScript(({ tab, page }) => {
+  await browserPage.addInitScript(({ tab, page, pageNotes }) => {
     const values = { paperTagStore: { papers: [], tags: [], topicPacks: [] }, paperTagConfig: { autoDescribeTags: false } };
     window.chrome = {
       storage: { local: { async get(keys) { return Object.fromEntries(keys.map(key => [key, structuredClone(values[key])])); }, async set(data) { Object.assign(values, structuredClone(data)); }, async remove(key) { delete values[key]; } } },
       runtime: { id: 'test-extension', getURL: path => `http://127.0.0.1:4178/${path}`, sendMessage: async () => {}, onMessage: { addListener() {} } },
-      tabs: { query: async () => [tab], create: async () => {} },
+      // pageNotes：模拟网页里的划线脚本（null = 页面里没有脚本，比如 chrome:// 页面）
+      tabs: { query: async () => [tab], create: async () => {}, async sendMessage(_tabId, message) {
+        if (!pageNotes) throw new Error('Could not establish connection. Receiving end does not exist.');
+        (window.__tabMessages ||= []).push(message);
+        if (message.type === 'pm-annot-page-info') return { ok: true, docKeys: ['url:blog.example.test/notes'], enabled: pageNotes.enabled, count: 0, unattached: 0 };
+        if (message.type === 'pm-annot-enable') { pageNotes.enabled = message.on; return { ok: true, enabled: message.on, count: 0 }; }
+        return { ok: true };
+      } },
       scripting: { async executeScript({ func }) {
         if (!page) throw new Error('Cannot access contents of the page. Extension manifest must request permission to access the respective host.');
         return [{ result: func.name === 'pagePaperMetadata' ? page : { ok: false } }];
       } }
     };
-  }, { tab, page });
+  }, { tab, page, pageNotes });
   await browserPage.goto('/popup.html');
   return { errors, requests };
 }
@@ -81,4 +88,46 @@ test('a complete scholarly page keeps its own facts and only gains the missing v
   await expect(page.locator('[data-bib-field="year"]')).toHaveValue('2024');
   await expect(page.locator('#abstractInput')).toHaveValue(pageAbstract);
   await expect(page.locator('#titleInput')).toHaveValue(TITLE);
+});
+
+test('highlights made before saving are announced in the popup and attached to the saved paper', async ({ page }) => {
+  const url = 'https://blog.example.test/posts/world-models';
+  const blogPage = { title: 'World models for robots', titleSource: 'meta', titleCandidates: ['World models for robots'], description: 'A blog post', abstractSource: 'description', selectedText: '', authors: [], year: '', venue: '', doi: '', arxivIds: [], scholarly: false };
+  await openPopup(page, { tab: { id: 12, url, title: 'World models for robots' }, page: blogPage });
+  await expect(page.locator('#titleInput')).toHaveValue('World models for robots');
+  await expect(page.locator('#annotationNote')).toBeHidden();
+  await page.evaluate(async (pageUrl) => {
+    const storage = await import('./storage.js');
+    await storage.createAnnotation({ surface: 'web', docKeys: ['url:blog.example.test/posts/world-models'], url: pageUrl, quote: { exact: 'video pretraining improves long-horizon success' }, note: '关键结论' });
+  }, url);
+  await page.locator('#reloadButton').click();
+  await expect(page.locator('#annotationNote')).toHaveText(/1 条高亮笔记/);
+  await page.locator('#saveButton').click();
+  await expect(page.locator('#message')).toHaveText(/已收藏/);
+  const attached = await page.evaluate(async () => {
+    const storage = await import('./storage.js');
+    const [paper] = (await storage.handleApi('/api/state')).papers;
+    return (await storage.listAnnotations({ paperId: paper.id })).map((row) => row.note);
+  });
+  expect(attached).toEqual(['关键结论']);
+  await expect(page.locator('#annotationNote')).toBeHidden();
+});
+
+test('the popup switch turns highlighting on for this page only when asked, and says what it does', async ({ page }) => {
+  const blogPage = { title: 'A blog post', titleSource: 'meta', titleCandidates: ['A blog post'], description: '', abstractSource: 'description', selectedText: '', authors: [], year: '', venue: '', doi: '', arxivIds: [], scholarly: false };
+  await openPopup(page, { tab: { id: 21, url: 'https://blog.example.test/notes', title: 'A blog post' }, page: blogPage, pageNotes: { enabled: false } });
+  await expect(page.locator('#notesSwitch')).toBeVisible();
+  await expect(page.locator('#notesSwitchInput')).not.toBeChecked();
+  await expect(page.locator('#notesSwitchHint')).toHaveText(/开启后，选中文字就能划线/);
+  await page.locator('.switch').click();
+  await expect(page.locator('#notesSwitchInput')).toBeChecked();
+  await expect(page.locator('#notesSwitchHint')).toHaveText(/已开启/);
+  const sent = await page.evaluate(() => window.__tabMessages.filter((message) => message.type === 'pm-annot-enable'));
+  expect(sent).toEqual([{ type: 'pm-annot-enable', on: true }]);
+});
+
+test('pages where nothing can be highlighted show no switch', async ({ page }) => {
+  await openPopup(page, { tab: { id: 22, url: 'chrome://settings', title: 'Settings' } });
+  await expect(page.locator('#titleInput')).toBeVisible();
+  await expect(page.locator('#notesSwitch')).toBeHidden();
 });

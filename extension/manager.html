@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Paper_Mind</title>
     <link rel="stylesheet" href="manager.css" />
+    <link rel="stylesheet" href="highlighter.css" />
   </head>
   <body>
     <div class="app-shell">
@@ -19,6 +20,7 @@
 
         <nav class="nav" aria-label="主导航">
           <button class="nav-item active" data-view="papers">论文库</button>
+          <button class="nav-item" data-view="notes">笔记</button>
           <button class="nav-item" data-view="library">论文录入</button>
           <button class="nav-item" data-view="search">智能检索</button>
           <button class="nav-item" data-view="topics">研究主题包</button>
@@ -248,6 +250,8 @@
                   <div class="clip-sections" id="paperDetailClips"></div>
                 </div>
 
+                <div class="detail-block" id="paperDetailAnnotations"></div>
+
                 <div class="detail-block">
                   <div class="conversation-head">
                     <h4 id="paperDetailConversationHeading">alphaXiv 对话记录</h4>
@@ -438,6 +442,24 @@
 
         <section class="view" id="view-research"></section>
 
+        <section class="view" id="view-notes">
+          <div class="panel notes-panel">
+            <div class="notes-toolbar">
+              <input type="search" id="notesSearch" data-placeholder-zh="搜索原文、笔记或论文标题…" data-placeholder-en="Search quotes, notes or paper titles…" placeholder="搜索原文、笔记或论文标题…" />
+              <select id="notesSource"></select>
+              <select id="notesTag"></select>
+              <select id="notesGroup"></select>
+              <label class="checkbox-label"><input type="checkbox" id="notesOnlyWithNote" /><span data-zh="只看有笔记" data-en="With notes only">只看有笔记</span></label>
+              <button type="button" class="secondary-button" id="notesExport" data-zh="导出 Markdown" data-en="Export Markdown">导出 Markdown</button>
+              <button type="button" class="secondary-button" id="notesAlphaxivSync" data-zh="同步 alphaXiv 笔记" data-en="Sync alphaXiv notes">同步 alphaXiv 笔记</button>
+            </div>
+            <p class="muted notes-sync-status" id="notesAlphaxivStatus"></p>
+            <div class="notes-colors" id="notesColors"></div>
+            <p class="muted" id="notesSummary"></p>
+            <div id="notesList"></div>
+          </div>
+        </section>
+
         <section class="view" id="view-settings">
           <form class="panel settings-panel" id="settingsForm">
             <div class="panel-head">
@@ -587,6 +609,27 @@
               </div>
               <input id="importDataInput" type="file" accept="application/json,.json" hidden />
             </section>
+          </form>
+
+          <form class="panel annot-settings" id="annotSettingsForm">
+            <div class="panel-head">
+              <h3 data-zh="高亮笔记" data-en="Highlights &amp; notes">高亮笔记</h3>
+            </div>
+            <fieldset class="annot-display">
+              <legend data-zh="在哪些网页上开启划线笔记" data-en="Where highlighting is on">在哪些网页上开启划线笔记</legend>
+              <label class="checkbox-label"><input type="radio" name="annotPageMode" value="manual" /><span data-zh="点 Paper_Mind 图标，在弹窗里给某个网页或 PDF 打开（推荐；已经有高亮的页面自动打开）" data-en="Turn it on per page or PDF from the Paper_Mind popup (recommended; pages that already have highlights turn on automatically)">点 Paper_Mind 图标，在弹窗里给某个网页或 PDF 打开（推荐；已经有高亮的页面自动打开）</span></label>
+              <label class="checkbox-label"><input type="radio" name="annotPageMode" value="always" /><span data-zh="所有网页都开启（在弹窗里关掉的页面除外）" data-en="On every page (except pages turned off in the popup)">所有网页都开启（在弹窗里关掉的页面除外）</span></label>
+            </fieldset>
+            <label class="checkbox-label"><input type="checkbox" id="annotSelectionIcon" /><span data-zh="在开启了划线笔记的网页上，选中文字时旁边显示 Paper_Mind 小图标" data-en="On pages with highlighting on, show the Paper_Mind icon next to selected text">在开启了划线笔记的网页上，选中文字时旁边显示 Paper_Mind 小图标</span></label>
+            <p class="muted" data-zh="关掉后照样能划线：快捷键 Option+Shift+H（Windows 是 Alt+Shift+H）高亮选中的文字，Option+Shift+N 打开本页笔记；也可以用右键菜单。快捷键可在 chrome://extensions/shortcuts 修改。" data-en="With the icon off you can still highlight: Option/Alt+Shift+H highlights the selection and Option/Alt+Shift+N opens the page notes, or use the context menu. Change shortcuts at chrome://extensions/shortcuts."></p>
+            <fieldset class="annot-display">
+              <legend data-zh="打开有笔记的网页或 PDF 时" data-en="On pages and PDFs with notes">打开有笔记的网页或 PDF 时</legend>
+              <label class="checkbox-label"><input type="radio" name="annotNoteDisplay" value="click" /><span data-zh="点到高亮才显示笔记" data-en="Show a note when its highlight is clicked">点到高亮才显示笔记</span></label>
+              <label class="checkbox-label"><input type="radio" name="annotNoteDisplay" value="all" /><span data-zh="在正文两侧显示全部笔记（两边没空位时显示成小标记）" data-en="Show all notes in the margins (markers when there is no room)">在正文两侧显示全部笔记（两边没空位时显示成小标记）</span></label>
+            </fieldset>
+            <p class="muted" data-zh="五种颜色各代表什么，可以改成你自己的叫法（留空用默认）：" data-en="Name what each color means to you (leave blank for the default):"></p>
+            <div class="annot-label-grid" id="annotLabelInputs"></div>
+            <div class="button-row"><button type="submit" class="primary-button" data-zh="保存高亮设置" data-en="Save highlight settings">保存高亮设置</button></div>
           </form>
         </section>
       </main>

@@ -53,6 +53,10 @@ const state = {
   clipPreviewOpen: false,
   // 识别到"这份剪藏是库里某篇论文的解读"时的候选和选择
   mergeTarget: null,
+  // 这页上还没收藏时划的高亮：{ docKeys, count }，保存时一起挂到论文上
+  pageAnnot: null,
+  // 划线笔记开关：{ kind: "web" | "reader", tabId, url, enabled, count }，不能划线的页面为 null
+  notesTarget: null,
   mergeChoice: "merge"
 };
 
@@ -96,6 +100,11 @@ const els = {
   clipToggleLabel: document.querySelector("#clipToggleLabel"),
   clipPreviewButton: document.querySelector("#clipPreviewButton"),
   clipStats: document.querySelector("#clipStats"),
+  annotationNote: document.querySelector("#annotationNote"),
+  notesSwitch: document.querySelector("#notesSwitch"),
+  notesSwitchTitle: document.querySelector("#notesSwitchTitle"),
+  notesSwitchHint: document.querySelector("#notesSwitchHint"),
+  notesSwitchInput: document.querySelector("#notesSwitchInput"),
   clipPreview: document.querySelector("#clipPreview"),
   mergePanel: document.querySelector("#mergePanel"),
   mergeText: document.querySelector("#mergeText"),
@@ -156,6 +165,11 @@ const translations = {
     clipSource: (site, author) => [site, author].filter(Boolean).join(" · "),
     clipOffHint: "不勾选就只存标题和摘要",
     savedWithClip: (images) => `已收藏 ✓ ${images ? `后台正在把 ${images} 张图片存到下载目录…` : "网页正文已存入"}`,
+    pageAnnotations: (count) => `🖍 这页有 ${count} 条高亮笔记，保存后会一起挂到这篇论文下`,
+    notesSwitchTitle: "🖍 划线笔记",
+    notesOff: (pdf) => `在这${pdf ? "篇 PDF" : "页"}开启后，选中文字就能划线、写笔记`,
+    notesOn: (count, pdf) => (count ? `已开启 · 这${pdf ? "篇" : "页"}有 ${count} 条高亮` : "已开启 · 选中文字就能划线"),
+    notesFailed: (message) => `没能开启：${message}。刷新这个网页后再试`,
     mergeFound: (title, reason) => `这篇像是《${title}》的解读（${reason}），并进去就不用存两条`,
     mergeFoundReverse: (title, reason) => `库里已经存过这篇论文的解读《${title}》（${reason}），并进去就不用存两条`,
     mergeHintPromote: "并入后：这条记录的标题、摘要和来源会换成论文本身的，已存的解读作为材料保留",
@@ -219,6 +233,11 @@ const translations = {
     clipSource: (site, author) => [site, author].filter(Boolean).join(" · "),
     clipOffHint: "Unchecked saves only the title and abstract",
     savedWithClip: (images) => `Saved ✓ ${images ? `saving ${images} images to your downloads folder...` : "page content stored"}`,
+    pageAnnotations: (count) => `🖍 ${count} highlight${count > 1 ? "s" : ""} on this page will be saved with this paper`,
+    notesSwitchTitle: "🖍 Highlights & notes",
+    notesOff: (pdf) => `Turn on to highlight and take notes on this ${pdf ? "PDF" : "page"}`,
+    notesOn: (count) => (count ? `On · ${count} highlight${count > 1 ? "s" : ""} here` : "On · select text to highlight"),
+    notesFailed: (message) => `Could not turn on: ${message}. Reload the page and try again`,
     mergeFound: (title, reason) => `This looks like a write-up of "${title}" (${reason}); merge it instead of keeping two entries`,
     mergeFoundReverse: (title, reason) => `Your library already has a write-up of this paper: "${title}" (${reason}); merge instead of keeping two entries`,
     mergeHintPromote: "Merging replaces that entry's title, abstract, and source with the paper's own; the saved write-up stays as a material",
@@ -293,6 +312,8 @@ function applyLanguage() {
   document.documentElement.lang = state.language === "en" ? "en" : "zh-CN";
   els.languageSelect.value = state.language;
   els.popupTitle.textContent = t("title");
+  renderAnnotationNote();
+  renderNotesSwitch();
   els.openManagerButton.textContent = t("manager");
   els.openManagerButton.title = t("openManagerTitle");
   els.reloadButton.title = t("reloadTitle");
@@ -715,6 +736,93 @@ async function readCurrentPage({ lookup = true } = {}) {
   // 联网补全不阻塞弹窗：先显示页面上读到的，查到再补进来
   if (lookup) state.lookup = completeFromIdentity(token).catch(() => false);
   await readPageClip(tab);
+  await readPageAnnotations(tab, token);
+}
+
+// 网页上的划线脚本知道这页的全部“身份”（公众号短链也认得出文章编号）；
+// PDF 阅读器页面没有划线脚本，就按论文地址去库里数
+const READER_PREFIX = "chrome-extension://acafiedlcaibhilacmadmiklkfhmlhjo/reader/reader.html";
+
+async function readPageAnnotations(tab, token) {
+  let docKeys = [];
+  let enabled = false;
+  try {
+    const info = await chrome.tabs.sendMessage(tab.id, { type: "pm-annot-page-info" });
+    if (info?.ok && Array.isArray(info.docKeys)) docKeys = info.docKeys;
+    enabled = Boolean(info?.enabled);
+  } catch {
+    // 别的扩展页面、chrome:// 页面、装插件前打开的网页都没有划线脚本
+  }
+  // 划线笔记开关：普通网页问网页里的脚本，LLM_in_PDF 打开的 PDF 问后台
+  let target = null;
+  if (/^https?:/i.test(tab.url || "")) target = { kind: "web", tabId: tab.id, url: tab.url, enabled };
+  else if (String(tab.url || "").startsWith(READER_PREFIX)) {
+    try {
+      const result = await chrome.runtime.sendMessage({ type: "pm-reader-notes", tabId: tab.id, url: tab.url });
+      if (result?.ok) target = { kind: "reader", tabId: tab.id, url: tab.url, enabled: result.enabled, count: result.count };
+    } catch {
+      target = null;
+    }
+  }
+  let count = 0;
+  try {
+    count = (await api("/api/annotations/loose-count", { method: "POST", body: JSON.stringify({ docKeys, url: state.sourceUrl || tab.url || "" }) })).count || 0;
+  } catch {
+    count = 0;
+  }
+  if (token !== state.readToken) return;
+  state.pageAnnot = { docKeys, count };
+  if (target?.kind === "web") target.count = count;
+  state.notesTarget = target;
+  renderAnnotationNote();
+  renderNotesSwitch();
+}
+
+function renderNotesSwitch() {
+  const target = state.notesTarget;
+  els.notesSwitch.hidden = !target;
+  if (!target) return;
+  const pdf = target.kind === "reader";
+  els.notesSwitchTitle.textContent = t("notesSwitchTitle");
+  els.notesSwitchInput.checked = Boolean(target.enabled);
+  els.notesSwitchHint.textContent = target.enabled ? t("notesOn", target.count || 0, pdf) : t("notesOff", pdf);
+  els.notesSwitch.classList.toggle("on", Boolean(target.enabled));
+}
+
+// 网页还是装插件前打开的，就没有划线脚本：先补注入
+async function sendToPageScript(tabId, message) {
+  try {
+    return await chrome.tabs.sendMessage(tabId, message);
+  } catch {
+    await chrome.scripting.insertCSS({ target: { tabId }, files: ["highlighter.css"] });
+    await chrome.scripting.executeScript({ target: { tabId }, files: ["annotation-core.js", "highlighter.js"] });
+    return chrome.tabs.sendMessage(tabId, message);
+  }
+}
+
+async function toggleNotes(on) {
+  const target = state.notesTarget;
+  if (!target) return;
+  els.notesSwitchInput.disabled = true;
+  try {
+    const result = target.kind === "reader"
+      ? await chrome.runtime.sendMessage({ type: "pm-reader-notes", tabId: target.tabId, url: target.url, on })
+      : await sendToPageScript(target.tabId, { type: "pm-annot-enable", on });
+    if (!result?.ok) throw new Error(result?.error || "no response");
+    target.enabled = Boolean(result.enabled);
+    if (typeof result.count === "number") target.count = result.count;
+  } catch (err) {
+    setMessage(t("notesFailed", err.message), "error");
+  } finally {
+    els.notesSwitchInput.disabled = false;
+    renderNotesSwitch();
+  }
+}
+
+function renderAnnotationNote() {
+  const count = state.pageAnnot?.count || 0;
+  els.annotationNote.hidden = !count;
+  els.annotationNote.textContent = count ? t("pageAnnotations", count) : "";
 }
 
 async function fillConversationFromClipboard() {
@@ -757,6 +865,7 @@ function collectPayload() {
     valueScore: normalizeValueScore(els.valueScore.value),
     manualTags: [...state.selectedTags],
     clip: state.clipEnabled && state.clip ? buildClipRecord(state.clip) : null,
+    annotationKeys: state.pageAnnot?.docKeys || [],
     mergeIntoPaperId: isMergingIntoPaper() ? state.mergeTarget.paperId : "",
     promote: isMergingIntoPaper() ? Boolean(state.mergeTarget.promote) : false
   };
@@ -877,6 +986,7 @@ async function initialize() {
 /* ----- events ----- */
 
 document.getElementById("pasteNotesButton").addEventListener("click", fillConversationFromClipboard);
+els.notesSwitchInput.addEventListener("change", () => toggleNotes(els.notesSwitchInput.checked));
 
 els.reloadButton.addEventListener("click", async () => {
   setMessage("");

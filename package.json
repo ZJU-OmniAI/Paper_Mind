@@ -26,6 +26,7 @@
     "package:extension": "node scripts/package-extension.mjs",
     "test": "node --test tests/*.test.js",
     "test:ui": "playwright test",
+    "test:e2e": "node --test tests/e2e/*.e2e.mjs",
     "bridge": "node bridge/server.mjs",
     "bridge:install": "node bridge/service.mjs install",
     "bridge:status": "node bridge/service.mjs status",

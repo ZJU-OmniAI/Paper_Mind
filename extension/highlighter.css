@@ -1,0 +1,18 @@
+/* 网页上的高亮颜色。用的是浏览器的 CSS 高亮接口：只给文字涂色，不改网页结构。
+   带笔记的那条多一道虚线下划线，一眼能看出哪句写过想法。
+   管理页的剪藏正文也引用这份样式。 */
+::highlight(pm-hl-yellow) { background-color: rgba(255, 213, 0, 0.42); }
+::highlight(pm-hl-green) { background-color: rgba(70, 200, 110, 0.34); }
+::highlight(pm-hl-blue) { background-color: rgba(70, 150, 255, 0.32); }
+::highlight(pm-hl-red) { background-color: rgba(255, 90, 90, 0.32); }
+::highlight(pm-hl-purple) { background-color: rgba(170, 110, 255, 0.32); }
+::highlight(pm-hl-yellow-n) { background-color: rgba(255, 213, 0, 0.42); text-decoration: underline dotted 2px #b38f00; }
+::highlight(pm-hl-green-n) { background-color: rgba(70, 200, 110, 0.34); text-decoration: underline dotted 2px #2f9e5a; }
+::highlight(pm-hl-blue-n) { background-color: rgba(70, 150, 255, 0.32); text-decoration: underline dotted 2px #3b7be0; }
+::highlight(pm-hl-red-n) { background-color: rgba(255, 90, 90, 0.32); text-decoration: underline dotted 2px #d94848; }
+::highlight(pm-hl-purple-n) { background-color: rgba(170, 110, 255, 0.32); text-decoration: underline dotted 2px #8b5cf6; }
+/* 正在写笔记的那段，以及“回原文 / 点侧栏”时闪一下的那段 */
+::highlight(pm-hl-pending) { background-color: rgba(79, 70, 229, 0.24); }
+::highlight(pm-hl-focus) { background-color: rgba(255, 140, 0, 0.62); }
+/* 鼠标移到两侧笔记卡片上时，对应的原句 */
+::highlight(pm-hl-hover) { background-color: rgba(255, 170, 0, 0.5); }

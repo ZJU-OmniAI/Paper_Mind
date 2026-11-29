@@ -3282,3 +3282,52 @@ body.analysis-board-open { overflow:hidden; }
 .fusion-principle-card strong { font-size:13px; }
 .fusion-principle-card p { margin:4px 0; font-size:12px; line-height:1.7; }
 @media(max-width:850px) { .fusion-map.two-sided,.fusion-map.many { grid-template-columns:minmax(0,1fr); } .fusion-links { display:none; } }
+
+/* ----- 高亮与笔记 ----- */
+.link-button { border: 0; background: transparent; padding: 0 2px; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; }
+.link-button:hover { text-decoration: underline; }
+.danger-link { color: var(--danger); }
+.annot-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.annot-count { display: inline-block; min-width: 20px; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; text-align: center; }
+.annot-group { margin-top: 12px; }
+.annot-group h5 { margin: 0 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.annot-item { border: 1px solid var(--line); border-left: 4px solid var(--annot-color); border-radius: 8px; padding: 10px 12px; margin-top: 8px; background: var(--surface); transition: box-shadow .3s, background .3s; }
+.annot-item.annot-flash { background: var(--warn-soft); box-shadow: 0 0 0 3px var(--warn-border); }
+.annot-quote { margin: 0; padding: 0; border: 0; color: var(--ink); line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.annot-note { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: var(--surface-2); font-size: 13px; }
+.annot-note > :first-child { margin-top: 0; }
+.annot-note > :last-child { margin-bottom: 0; }
+.annot-meta { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.annot-spacer { flex: 1; }
+.annot-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--annot-color); flex: 0 0 auto; }
+.annot-source { margin: 0 0 6px; font-size: 12px; }
+.annot-editor { margin-top: 8px; display: grid; gap: 8px; }
+.annot-editor textarea { width: 100%; min-height: 84px; resize: vertical; }
+.annot-editor-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.annot-colors { display: flex; gap: 6px; }
+.annot-color { width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 2px solid var(--surface); background: var(--annot-color); box-shadow: 0 0 0 1px rgba(0, 0, 0, .14); cursor: pointer; }
+.annot-color.selected { box-shadow: 0 0 0 2px var(--ink); }
+.annot-empty { margin: 8px 0 0; font-size: 13px; line-height: 1.6; }
+.clip-annot-toolbar { position: fixed; z-index: 1000; display: flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow-pop); }
+.clip-annot-toolbar[hidden] { display: none !important; }
+.notes-panel { display: grid; gap: 14px; }
+.notes-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.notes-toolbar input[type="search"] { flex: 1 1 240px; min-width: 200px; }
+.notes-colors { display: flex; flex-wrap: wrap; gap: 6px; }
+.annot-filter-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; cursor: pointer; }
+.annot-filter-chip.selected { border-color: var(--annot-color); color: var(--ink); background: var(--surface-2); font-weight: 600; }
+.annot-paper-group { padding-top: 6px; border-top: 1px solid var(--line); }
+.annot-paper-group h4 { margin: 8px 0 4px; display: flex; align-items: center; gap: 8px; }
+.annot-paper-title { font-size: 15px; font-weight: 650; color: var(--ink); text-align: left; }
+.annot-empty-state { padding: 28px; text-align: center; line-height: 1.7; }
+.annot-settings { margin-top: 18px; display: grid; gap: 12px; }
+.annot-label-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.annot-label-input { display: inline-flex; align-items: center; gap: 6px; }
+.annot-label-input input { width: 110px; }
+.annot-external { margin-left: 6px; padding: 0 6px; border-radius: 4px; background: #b3171712; color: #b31717; font-size: 11px; text-decoration: none; }
+.annot-external:hover { text-decoration: underline; }
+.annot-whole { margin: 0; font-size: 12.5px; }
+.annot-paper-group h4 .small-button { margin-left: auto; }
+.notes-sync-status { margin: -4px 0 0; font-size: 12.5px; }
+.annot-display { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; display: grid; gap: 6px; }
+.annot-display legend { font-size: 12.5px; color: var(--muted); padding: 0 4px; }

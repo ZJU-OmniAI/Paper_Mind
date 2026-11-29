@@ -662,3 +662,21 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .memory-fields label > span { font-size: 12px; }
 .memory-fields textarea { min-height: 64px; font-size: 12px; resize: vertical; }
 .memory-fields select { width: 100%; padding: 9px 6px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); font-size: 12px; }
+
+/* 这页上还没收藏时划的高亮，保存时一起带进库 */
+.annotation-note { margin: 0; padding: 7px 10px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: 12px; line-height: 1.5; }
+
+/* 划线笔记开关：这一页开了才能划线、显示笔记 */
+.notes-switch { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+.notes-switch.on { border-color: var(--accent-border); background: var(--accent-soft); }
+.notes-switch-text { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.notes-switch-text strong { font-size: 13px; color: var(--ink); }
+.notes-switch-text span { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+.switch { position: relative; flex: 0 0 auto; width: 38px; height: 22px; margin: 0; cursor: pointer; }
+.switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.switch-track { position: absolute; inset: 0; border-radius: 999px; background: color-mix(in srgb, var(--muted) 45%, transparent); transition: background .2s; }
+.switch-track::after { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+.switch input:checked + .switch-track { background: var(--accent); }
+.switch input:checked + .switch-track::after { transform: translateX(16px); }
+.switch input:focus-visible + .switch-track { box-shadow: var(--focus-ring); }
+.switch input:disabled + .switch-track { opacity: .6; }

@@ -35,11 +35,48 @@
     "alarms",
     "downloads",
     "clipboardRead",
-    "offscreen"
+    "offscreen",
+    "contextMenus"
   ],
   "host_permissions": [
     "https://*/*",
     "http://*/*",
     "file:///*"
-  ]
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "annotation-core.js",
+        "highlighter.js"
+      ],
+      "css": [
+        "highlighter.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "highlight-selection": {
+      "suggested_key": {
+        "default": "Alt+Shift+H"
+      },
+      "description": "__MSG_cmdHighlight__"
+    },
+    "toggle-annotation-panel": {
+      "suggested_key": {
+        "default": "Alt+Shift+N"
+      },
+      "description": "__MSG_cmdNotesPanel__"
+    },
+    "toggle-margin-notes": {
+      "suggested_key": {
+        "default": "Alt+Shift+M"
+      },
+      "description": "__MSG_cmdMarginNotes__"
+    }
+  }
 }

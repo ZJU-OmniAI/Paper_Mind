@@ -23,6 +23,14 @@
         </div>
       </header>
 
+      <div class="notes-switch" id="notesSwitch" hidden>
+        <div class="notes-switch-text">
+          <strong id="notesSwitchTitle">🖍 划线笔记</strong>
+          <span id="notesSwitchHint"></span>
+        </div>
+        <label class="switch" title=""><input type="checkbox" id="notesSwitchInput" /><span class="switch-track"></span></label>
+      </div>
+
       <div class="saved-banner" id="savedBanner" hidden>
         <p class="saved-banner-text" id="savedBannerText"></p>
         <p class="saved-banner-tags" id="savedBannerTags" hidden></p>
@@ -57,6 +65,8 @@
           <p class="clip-stats" id="clipStats"></p>
           <pre class="clip-preview" id="clipPreview" hidden></pre>
         </div>
+
+        <p class="annotation-note" id="annotationNote" hidden></p>
 
         <div class="merge-panel" id="mergePanel" hidden>
           <p class="merge-text" id="mergeText"></p>
