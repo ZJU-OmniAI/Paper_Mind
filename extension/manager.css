@@ -3316,8 +3316,6 @@ body.analysis-board-open { overflow:hidden; }
 .notes-colors { display: flex; flex-wrap: wrap; gap: 6px; }
 .annot-filter-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; cursor: pointer; }
 .annot-filter-chip.selected { border-color: var(--annot-color); color: var(--ink); background: var(--surface-2); font-weight: 600; }
-.annot-paper-group { padding-top: 6px; border-top: 1px solid var(--line); }
-.annot-paper-group h4 { margin: 8px 0 4px; display: flex; align-items: center; gap: 8px; }
 .annot-paper-title { font-size: 15px; font-weight: 650; color: var(--ink); text-align: left; }
 .annot-empty-state { padding: 28px; text-align: center; line-height: 1.7; }
 .annot-settings { margin-top: 18px; display: grid; gap: 12px; }
@@ -3327,7 +3325,39 @@ body.analysis-board-open { overflow:hidden; }
 .annot-external { margin-left: 6px; padding: 0 6px; border-radius: 4px; background: #b3171712; color: #b31717; font-size: 11px; text-decoration: none; }
 .annot-external:hover { text-decoration: underline; }
 .annot-whole { margin: 0; font-size: 12.5px; }
-.annot-paper-group h4 .small-button { margin-left: auto; }
 .notes-sync-status { margin: -4px 0 0; font-size: 12.5px; }
 .annot-display { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; display: grid; gap: 6px; }
 .annot-display legend { font-size: 12.5px; color: var(--muted); padding: 0 4px; }
+
+/* 「笔记」页：一篇文章一张卡片，平时收起只看概况，展开后逐条处理 */
+.notes-summary-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.notes-summary-row .link-button { font-size: 12.5px; }
+.notes-summary-row p { margin: 0; }
+#notesList > .annot-paper-group:first-child { margin-top: 0; }
+.annot-paper-group { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); transition: border-color .2s, box-shadow .2s; }
+.annot-paper-group:hover { border-color: var(--accent-border); }
+.annot-paper-group.open { box-shadow: var(--shadow); }
+.annot-paper-group.deleting { border-color: var(--danger-border); background: var(--danger-soft); }
+.annot-group-head { display: flex; align-items: flex-start; gap: 8px; padding: 12px 14px; }
+.annot-group-toggle { flex: 0 0 auto; width: 26px; height: 26px; margin-top: -1px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.annot-group-toggle:hover { background: var(--surface-2); color: var(--ink); }
+.annot-caret { width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+.annot-paper-group.open .annot-caret { transform: rotate(45deg) translate(-1px, -1px); }
+.annot-group-main { flex: 1; min-width: 0; cursor: pointer; }
+.annot-group-title { display: flex; align-items: baseline; gap: 8px; line-height: 1.45; }
+.annot-group-title .annot-paper-title { padding: 0; overflow-wrap: anywhere; }
+.annot-badge { flex: 0 0 auto; padding: 0 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: 11.5px; line-height: 1.7; }
+.annot-group-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.annot-group-dots { display: inline-flex; gap: 3px; }
+.annot-group-dots .annot-dot { width: 8px; height: 8px; }
+.annot-group-preview { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.annot-group-actions { flex: 0 1 auto; display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; max-width: 46%; padding-top: 2px; }
+.annot-group-actions .link-button { font-size: 12.5px; }
+.annot-group-warn { font-size: 12.5px; color: var(--danger); text-align: right; }
+.annot-group-body { padding: 2px 14px 14px 48px; border-top: 1px solid var(--line); }
+.annot-group-body > .annot-group:first-child { margin-top: 8px; }
+@media (max-width: 720px) {
+  .annot-group-head { flex-wrap: wrap; }
+  .annot-group-actions { max-width: none; width: 100%; padding-left: 34px; justify-content: flex-start; }
+  .annot-group-body { padding-left: 14px; }
+}

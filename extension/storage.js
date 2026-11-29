@@ -1933,6 +1933,9 @@ export const ANNOTATION_SETTINGS_KEY = "pmAnnotSettings";
 // 每一页开没开划线笔记：{ docKey: "on" | "off" }，网页脚本直接读
 export const ANNOTATION_PAGES_KEY = "pmAnnotPages";
 const MAX_PAGE_SWITCHES = 3000;
+// 在 Paper_Mind 里删掉的外部笔记（alphaXiv 同步来的）：{ "alphaxiv:<id>": 删除时间 }，再同步时不加回来
+export const ANNOTATION_DISMISSED_KEY = "pmAnnotDismissed";
+const MAX_DISMISSED = 20000;
 const ANNOTATION_ID_PATTERN = /^[a-zA-Z0-9_.-]{1,160}$/;
 
 function annotationError(status, message) {
@@ -2042,9 +2045,10 @@ function contentFingerprint(row) {
 // 同步外部笔记（alphaXiv）：新的加进来并按 arXiv 编号挂到论文上；
 // 外部改过的更新；在 Paper_Mind 里改过笔记或颜色的以 Paper_Mind 为准；外部删掉的这里不删
 export async function importExternalAnnotations(inputs = []) {
-  const stats = { added: 0, updated: 0, unchanged: 0, keptLocal: 0, attached: 0, skipped: 0 };
+  const stats = { added: 0, updated: 0, unchanged: 0, keptLocal: 0, attached: 0, skipped: 0, dismissed: 0 };
   const papers = await readPaperRecords();
   const existing = new Map((await listAnnotations()).map((row) => [row.id, row]));
+  const dismissed = (await storageGet([ANNOTATION_DISMISSED_KEY]))[ANNOTATION_DISMISSED_KEY] || {};
   const now = nowIso();
   const writes = [];
   for (const input of inputs) {
@@ -2059,6 +2063,11 @@ export async function importExternalAnnotations(inputs = []) {
     }
     next.external.base = contentFingerprint(next);
     const current = existing.get(next.id);
+    // 在 Paper_Mind 里删过的，alphaXiv 上还在也不加回来
+    if (!current && dismissed[`${next.external.source}:${next.external.id}`]) {
+      stats.dismissed += 1;
+      continue;
+    }
     if (!current) {
       const paper = findPaperForAnnotation(papers, next);
       if (paper) {
@@ -2137,13 +2146,36 @@ async function putAnnotations(rows) {
   await refreshAnnotationIndex();
 }
 
-async function deleteAnnotationIds(ids) {
-  if (!ids.length) return 0;
+async function rememberDismissed(rows) {
+  const keys = rows.filter((row) => row.external?.source && row.external?.id).map((row) => `${row.external.source}:${row.external.id}`);
+  if (!keys.length) return;
+  const values = await storageGet([ANNOTATION_DISMISSED_KEY]);
+  const dismissed = { ...(values[ANNOTATION_DISMISSED_KEY] || {}) };
+  const now = nowIso();
+  for (const key of keys) {
+    delete dismissed[key];
+    dismissed[key] = now;
+  }
+  const entries = Object.entries(dismissed);
+  await storageSet({ [ANNOTATION_DISMISSED_KEY]: Object.fromEntries(entries.slice(Math.max(0, entries.length - MAX_DISMISSED))) });
+}
+
+async function deleteAnnotationRows(rows) {
+  if (!rows.length) return 0;
   await annotationTransaction("readwrite", (store) => {
-    for (const id of ids) store.delete(id);
+    for (const row of rows) store.delete(row.id);
   });
   await refreshAnnotationIndex();
-  return ids.length;
+  await rememberDismissed(rows);
+  return rows.length;
+}
+
+// 管理页「删除这篇的全部笔记」：一次删一批
+export async function deleteAnnotations(ids = []) {
+  const wanted = uniq((Array.isArray(ids) ? ids : []).map(String).filter((id) => ANNOTATION_ID_PATTERN.test(id))).slice(0, 5000);
+  if (!wanted.length) return { deleted: 0 };
+  const rows = await annotationTransaction("readonly", (store) => Promise.all(wanted.map((id) => requestToPromise(store.get(id)))));
+  return { deleted: await deleteAnnotationRows(rows.filter(Boolean)) };
 }
 
 async function replaceAllAnnotations(rows) {
@@ -2243,7 +2275,7 @@ export async function updateAnnotation(id, patch = {}, { surface } = {}) {
 export async function deleteAnnotation(id, { surface } = {}) {
   const current = await getAnnotation(id);
   if (!current || (surface && current.surface !== surface)) return { deleted: false };
-  await deleteAnnotationIds([current.id]);
+  await deleteAnnotationRows([current]);
   return { deleted: true, annotation: current };
 }
 
@@ -2290,7 +2322,7 @@ async function attachAnnotationsToPaper(paper, { docKeys = [], clipId = "" } = {
 
 async function deleteAnnotationsForPaper(paperId) {
   const rows = await listAnnotations({ paperId });
-  return deleteAnnotationIds(rows.map((row) => row.id));
+  return deleteAnnotationRows(rows);
 }
 
 // 材料被删：高亮留在论文下（笔记是用户自己写的，不替他删），只是不再挂在那份材料上
@@ -2404,6 +2436,10 @@ async function handleAnnotationApi(method, url, options) {
       return response(200, { annotations: await listAnnotations(paperId === null ? {} : { paperId }) });
     }
     if (method === "POST") return response(201, { annotation: await createAnnotation(await parseBody(options)) });
+  }
+  if (method === "POST" && url.pathname === "/api/annotations/delete") {
+    const body = await parseBody(options);
+    return response(200, await deleteAnnotations(body.ids));
   }
   const match = url.pathname.match(/^\/api\/annotations\/([^/]+)$/);
   if (match) {

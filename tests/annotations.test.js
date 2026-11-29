@@ -154,6 +154,11 @@ test('manager routes list, filter by paper, edit and delete highlights; settings
   assert.equal((await api(`/api/annotations/${created.id}`, { note: '改过' }, 'PUT')).annotation.note, '改过');
   await api(`/api/annotations/${created.id}`, undefined, 'DELETE');
   assert.equal((await api('/api/annotations', undefined, 'GET')).annotations.length, 1);
+  // 一次删一批（管理页「删除这篇的全部笔记」）；不合法的编号忽略
+  const more = await Promise.all(['甲', '乙'].map((exact) => createAnnotation({ surface: 'web', docKeys: ['url:example.com/b'], url: 'https://example.com/b', quote: { exact } })));
+  assert.deepEqual(await api('/api/annotations/delete', { ids: [...more.map((row) => row.id), '../bad id'] }), { deleted: 2 });
+  assert.equal((await api('/api/annotations', undefined, 'GET')).annotations.length, 1);
+  assert.equal(values[ANNOTATION_INDEX_KEY]['url:example.com/b'], undefined, '页面索引跟着更新');
   const settings = await api('/api/annotation-settings', { selectionIcon: false, labels: { yellow: '核心', pink: 'x', red: '   ' } });
   assert.deepEqual(settings, { selectionIcon: false, noteDisplay: 'click', pageMode: 'manual', labels: { yellow: '核心' } });
   assert.equal((await api('/api/annotation-settings', { noteDisplay: 'all' })).noteDisplay, 'all');

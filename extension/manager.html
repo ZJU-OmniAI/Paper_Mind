@@ -448,14 +448,14 @@
               <input type="search" id="notesSearch" data-placeholder-zh="搜索原文、笔记或论文标题…" data-placeholder-en="Search quotes, notes or paper titles…" placeholder="搜索原文、笔记或论文标题…" />
               <select id="notesSource"></select>
               <select id="notesTag"></select>
-              <select id="notesGroup"></select>
+              <select id="notesSort" aria-label="排序"></select>
               <label class="checkbox-label"><input type="checkbox" id="notesOnlyWithNote" /><span data-zh="只看有笔记" data-en="With notes only">只看有笔记</span></label>
               <button type="button" class="secondary-button" id="notesExport" data-zh="导出 Markdown" data-en="Export Markdown">导出 Markdown</button>
               <button type="button" class="secondary-button" id="notesAlphaxivSync" data-zh="同步 alphaXiv 笔记" data-en="Sync alphaXiv notes">同步 alphaXiv 笔记</button>
             </div>
             <p class="muted notes-sync-status" id="notesAlphaxivStatus"></p>
             <div class="notes-colors" id="notesColors"></div>
-            <p class="muted" id="notesSummary"></p>
+            <div class="notes-summary-row"><p class="muted" id="notesSummary"></p><button type="button" class="link-button" id="notesExpandAll" hidden></button></div>
             <div id="notesList"></div>
           </div>
         </section>

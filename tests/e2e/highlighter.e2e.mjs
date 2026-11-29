@@ -288,12 +288,43 @@ test('library: paper detail lists highlights by material, paints them in the cli
   await manager.close();
 });
 
-test('notes page: every highlight in one place, with color / source filters and search', async () => {
+test('notes page: one folded card per article; expand to handle single notes; delete a whole article; filters and search', async () => {
+  // 先在一个临时页面上划两条，最后整篇删掉它（别的测试还要用其他页面的高亮）
+  const scratch = await env.context.newPage();
+  await scratch.goto(APP_URL('scratch'));
+  await selectText(scratch, 'Paragraph 3 talks about robot learning');
+  await highlightSelection(scratch, 'blue');
+  await waitForHighlights(scratch, (h) => h['pm-hl-blue']?.length === 1);
+  await addNote(scratch, 'tactile sensing halves the number of failed grasps', '临时笔记', 'purple');
+  await scratch.close();
+
   const manager = await managerPage(env.context, env.extensionId);
   await manager.locator('[data-view="notes"]').click();
-  await manager.locator('#notesList .annot-item').first().waitFor();
+  await manager.locator('#notesList .annot-paper-group').first().waitFor();
+  const groups = await manager.locator('#notesList .annot-paper-group').count();
+  assert.ok(groups >= 4, `一篇文章一张卡片：${groups}`);
+  assert.equal(await manager.locator('#notesList .annot-item').count(), 0, '平时收起，只看每篇的概况');
+  const card = manager.locator('#notesList .annot-paper-group', { hasText: 'Long post' });
+  assert.match(await card.locator('.annot-group-meta').textContent(), /2 条.*1 条写了笔记/);
+  assert.match(await card.locator('.annot-group-preview').textContent(), /临时笔记/);
+  assert.equal(await card.locator('.annot-badge').textContent(), '未收藏');
+
+  // 点这一篇：展开后能一条条处理
+  await card.locator('.annot-group-meta').click();
+  assert.equal(await card.locator('.annot-item').count(), 2);
+  assert.equal(await manager.locator('#notesList .annot-paper-group.open').count(), 1);
+  await card.locator('.annot-item', { hasText: 'Paragraph 3' }).locator('[data-annot-act="edit"]').click();
+  await card.locator('.annot-item textarea').fill('展开后单独写的笔记');
+  await card.locator('.annot-item [data-annot-act="save"]').click();
+  await card.locator('.annot-note', { hasText: '展开后单独写的笔记' }).waitFor();
+  await card.locator('.annot-group-toggle').click();
+  assert.equal(await card.locator('.annot-item').count(), 0, '再点一下收起');
+
+  // 全部展开后筛选
+  await manager.locator('#notesExpandAll').click();
   const total = await manager.locator('#notesList .annot-item').count();
-  assert.ok(total >= 6, `全库高亮都在：${total}`);
+  assert.ok(total >= 8, `全库高亮都在：${total}`);
+  assert.equal(await manager.locator('#notesExpandAll').textContent(), '全部收起');
   await manager.locator('#notesColors [data-annot-filter-color="red"]').click();
   const reds = await manager.locator('#notesList .annot-item').count();
   assert.ok(reds >= 2 && reds < total);
@@ -301,8 +332,30 @@ test('notes page: every highlight in one place, with color / source filters and 
   await manager.locator('#notesSource').selectOption('wx');
   assert.equal(await manager.locator('#notesList .annot-item').count(), 2);
   await manager.locator('#notesSource').selectOption('');
+  await manager.locator('#notesExpandAll').click();
+  assert.equal(await manager.locator('#notesList .annot-item').count(), 0);
+  // 搜索时有结果的那篇自动展开
   await manager.locator('#notesSearch').fill('成本 落地');
   assert.equal(await manager.locator('#notesList .annot-item').count(), 1);
+  await manager.locator('#notesSearch').fill('');
+
+  // 单篇导出
+  const single = manager.waitForEvent('download');
+  await card.locator('[data-annot-group-act="export"]').click();
+  assert.match((await single).suggestedFilename(), /^Long post-笔记\.md$/);
+
+  // 删除整篇：先问一句，可以取消
+  await card.locator('[data-annot-group-act="delete"]').click();
+  assert.match(await card.locator('.annot-group-warn').textContent(), /全部 2 条/);
+  await card.locator('[data-annot-group-act="cancel-delete"]').click();
+  assert.equal(await card.locator('.annot-group-warn').count(), 0);
+  await card.locator('[data-annot-group-act="delete"]').click();
+  await card.locator('[data-annot-group-act="confirm-delete"]').click();
+  await card.waitFor({ state: 'detached' });
+  assert.equal(await manager.locator('#notesList .annot-paper-group').count(), groups - 1);
+  const index = (await env.worker.evaluate(() => chrome.storage.local.get('pmAnnotIndex'))).pmAnnotIndex;
+  assert.ok(!Object.keys(index).some((key) => key.includes('app.example.test/scratch')), '那一页的高亮也不再显示');
+
   const download = manager.waitForEvent('download');
   await manager.locator('#notesExport').click();
   const file = await download;
@@ -336,12 +389,14 @@ test('alphaXiv: notes are synced read-only (through the page when the direct req
   const manager = await managerPage(env.context, env.extensionId);
   await manager.locator('[data-view="notes"]').click();
   await manager.locator('#notesAlphaxivSync').click();
-  await manager.locator('#notesList [data-annotation-id="ax_ax-note-1"]').waitFor();
+  await manager.locator('#notesList .annot-paper-group', { hasText: 'WALL-OSS' }).waitFor();
   const last = await env.worker.evaluate(() => chrome.storage.local.get('pmAlphaxivSync'));
   assert.equal(last.pmAlphaxivSync.via, 'tab', '直接请求被拒后改在 alphaxiv.org 页面里请求');
   assert.equal(last.pmAlphaxivSync.added, 2);
   assert.equal((await env.context.pages()).filter((page) => page.url().startsWith('https://www.alphaxiv.org')).length, 0, '临时打开的 alphaXiv 页面用完关掉');
+  // 只剩这一篇时直接展开
   await manager.locator('#notesSource').selectOption('alphaxiv');
+  await manager.locator('#notesList [data-annotation-id="ax_ax-note-1"]').waitFor();
   assert.equal(await manager.locator('#notesList .annot-item').count(), 2);
   assert.match(await manager.locator('#notesList .annot-whole').textContent(), /整篇笔记/);
   assert.equal(await manager.locator('#notesList .annot-external').first().getAttribute('href'), 'https://www.alphaxiv.org/abs/2509.11766v2');
@@ -349,7 +404,7 @@ test('alphaXiv: notes are synced read-only (through the page when the direct req
 
   // 还没收藏这篇：一键收藏，两条笔记都挂上去
   await manager.locator('[data-annot-save-arxiv="2509.11766"]').click();
-  await manager.locator('#notesList .annot-paper-title', { hasText: 'WALL-OSS' }).waitFor();
+  await manager.locator('#notesList button.annot-paper-title', { hasText: 'WALL-OSS' }).waitFor();
   const attached = await manager.evaluate(async () => (await (await import('./storage.js')).listAnnotations()).filter((row) => row.external).map((row) => Boolean(row.paperId)));
   assert.deepEqual(attached, [true, true]);
 

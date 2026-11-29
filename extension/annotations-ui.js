@@ -30,7 +30,11 @@ export function createAnnotationsUi({ getState, api, toast, openPaper, renderMar
   let settings = { selectionIcon: true, labels: {} };
   const editing = new Set();
   const pendingDelete = new Set();
-  const filters = { query: "", colors: new Set(), source: "", tagId: "", group: "paper", onlyNotes: false };
+  const filters = { query: "", colors: new Set(), source: "", tagId: "", sort: "recent", onlyNotes: false };
+  // 「笔记」页按文章折叠：哪几篇展开了、搜索时自动展开后又被手动收起的、哪篇正在确认“删除全部”
+  const openGroups = new Set();
+  const closedGroups = new Set();
+  const pendingGroupDelete = new Set();
   let currentPaperId = "";
   let notesActive = false;
   const clipRanges = new Map(); // annotationId → Range（剪藏正文里的位置）
@@ -339,16 +343,21 @@ export function createAnnotationsUi({ getState, api, toast, openPaper, renderMar
     });
   }
 
+  // 一篇文章 = 论文库里的一篇论文（PDF、公众号解读、网页剪藏都算它的）；没收藏的按网页 / PDF 各算一篇
+  function groupKeyOf(row) {
+    return row.paperId && paperById(row.paperId) ? `paper:${row.paperId}` : `loose:${row.docKeys[0] || row.url}`;
+  }
+
   function notesGroups(rows) {
     const groups = new Map();
     for (const row of rows) {
-      const paper = row.paperId ? paperById(row.paperId) : null;
-      const key = paper ? `paper:${paper.id}` : `loose:${row.docKeys[0] || row.url}`;
+      const key = groupKeyOf(row);
       if (!groups.has(key)) {
+        const paper = key.startsWith("paper:") ? paperById(row.paperId) : null;
         groups.set(key, {
           key,
           paper,
-          title: paper ? paper.title : `${ui("未收藏", "Not saved")} · ${row.title || hostOf(row.url) || ui("网页", "Web page")}`,
+          title: paper ? paper.title : row.title || hostOf(row.url) || ui("网页", "Web page"),
           url: paper ? paper.sourceUrl : row.url,
           arxivId: paper ? "" : row.arxivId,
           items: [],
@@ -359,10 +368,72 @@ export function createAnnotationsUi({ getState, api, toast, openPaper, renderMar
       group.items.push(row);
       if (String(row.createdAt) > group.latest) group.latest = String(row.createdAt);
     }
-    const list = [...groups.values()].sort((a, b) => b.latest.localeCompare(a.latest));
-    // 同一篇里和论文详情一样：PDF 原文在前，再按各份材料
-    for (const group of list) group.items = group.paper ? materialGroups(group.paper, group.items).flatMap((item) => item.items) : sortByPlace(group.items);
-    return list;
+    const list = [...groups.values()];
+    for (const group of list) {
+      // 同一篇里和论文详情一样：PDF 原文在前，再按各份材料
+      group.materials = group.paper ? materialGroups(group.paper, group.items) : [{ key: "all", title: "", items: sortByPlace(group.items) }];
+      group.items = group.materials.flatMap((material) => material.items);
+    }
+    const byRecent = (a, b) => b.latest.localeCompare(a.latest);
+    if (filters.sort === "count") return list.sort((a, b) => b.items.length - a.items.length || byRecent(a, b));
+    if (filters.sort === "title") return list.sort((a, b) => a.title.localeCompare(b.title, lang() === "en" ? "en" : "zh-CN"));
+    return list.sort(byRecent);
+  }
+
+  function filtersActive() {
+    return Boolean(filters.query.trim() || filters.colors.size || filters.source || filters.tagId || filters.onlyNotes);
+  }
+
+  // 搜索时有结果的文章自动展开（手动收起的除外）；只剩一篇时也直接展开
+  function groupOpen(key, total) {
+    if (openGroups.has(key)) return true;
+    if (closedGroups.has(key)) return false;
+    return Boolean(filters.query.trim()) || total === 1;
+  }
+
+  function sourceKinds(items) {
+    const kinds = new Set(items.map((row) => (row.external?.source === "alphaxiv" ? "alphaxiv" : sourceType(row))));
+    const names = { pdf: ui("PDF", "PDF"), wx: ui("公众号", "WeChat"), web: ui("网页", "Web"), alphaxiv: "alphaXiv" };
+    return ["pdf", "wx", "web", "alphaxiv"].filter((kind) => kinds.has(kind)).map((kind) => names[kind]);
+  }
+
+  function groupHtml(group, total) {
+    const all = annotations.filter((row) => groupKeyOf(row) === group.key);
+    const open = groupOpen(group.key, total);
+    const withNotes = group.items.filter((row) => row.note.trim()).length;
+    const colors = [...new Set(group.items.map((row) => row.color))];
+    const shown = group.items.length < all.length
+      ? ui(`${all.length} 条中 ${group.items.length} 条符合`, `${group.items.length} of ${all.length} match`)
+      : ui(`${all.length} 条`, `${all.length} highlights`);
+    const meta = [shown, withNotes ? ui(`${withNotes} 条写了笔记`, `${withNotes} with notes`) : "", sourceKinds(group.items).join(ui("、", ", ")), group.latest ? ui(`最近 ${formatTime(group.latest)}`, `Latest ${formatTime(group.latest)}`) : ""].filter(Boolean).join(" · ");
+    const sample = group.items.find((row) => row.note.trim()) || group.items[0];
+    const preview = sample ? (sample.note.trim() ? `${ui("笔记", "Note")}：${sample.note.trim()}` : sample.quote.exact) : "";
+    const title = group.paper
+      ? `<button type="button" class="link-button annot-paper-title" data-annot-paper="${escapeHtml(group.paper.id)}" title="${escapeHtml(ui("打开论文详情", "Open paper details"))}">${escapeHtml(group.title)}</button>`
+      : `<span class="annot-paper-title">${escapeHtml(group.title)}</span><span class="annot-badge">${ui("未收藏", "Not saved")}</span>`;
+    const saveButton = !group.paper && group.arxivId
+      ? `<button type="button" class="secondary-button small-button" data-annot-save-arxiv="${escapeHtml(group.arxivId)}" data-annot-save-title="${escapeHtml(group.items.find((row) => row.title)?.title || "")}">${ui("收藏到论文库", "Save to library")}</button>`
+      : "";
+    const deleting = pendingGroupDelete.has(group.key);
+    const actions = deleting
+      ? `<span class="annot-group-warn">${ui(`删除这篇的全部 ${all.length} 条高亮和笔记？删了不能恢复`, `Delete all ${all.length} highlights and notes of this article? This cannot be undone`)}</span>
+         <button type="button" class="danger-button small-button" data-annot-group-act="confirm-delete">${ui("确认删除", "Delete")}</button>
+         <button type="button" class="secondary-button small-button" data-annot-group-act="cancel-delete">${ui("取消", "Cancel")}</button>`
+      : `${saveButton}
+         <button type="button" class="link-button" data-annot-group-act="export">${ui("导出", "Export")}</button>
+         <button type="button" class="link-button danger-link" data-annot-group-act="delete">${ui("删除全部", "Delete all")}</button>`;
+    return `<section class="annot-paper-group${open ? " open" : ""}${deleting ? " deleting" : ""}" data-annot-group="${escapeHtml(group.key)}">
+      <div class="annot-group-head">
+        <button type="button" class="annot-group-toggle" data-annot-group-act="toggle" aria-expanded="${open}" title="${escapeHtml(open ? ui("收起", "Collapse") : ui("展开这篇的笔记", "Show this article's notes"))}"><span class="annot-caret" aria-hidden="true"></span></button>
+        <div class="annot-group-main" data-annot-group-act="toggle">
+          <div class="annot-group-title">${title}</div>
+          <div class="annot-group-meta"><span class="annot-group-dots">${colors.map((color) => `<span class="annot-dot" style="--annot-color:${A.colorOf(color).solid}" title="${escapeHtml(colorLabel(color))}"></span>`).join("")}</span><span>${escapeHtml(meta)}</span></div>
+          ${open || !preview ? "" : `<p class="annot-group-preview">${escapeHtml(preview)}</p>`}
+        </div>
+        <div class="annot-group-actions">${actions}</div>
+      </div>
+      ${open ? `<div class="annot-group-body">${group.materials.map((material) => `<section class="annot-group">${material.title && group.materials.length > 1 ? `<h5>${escapeHtml(material.title)}</h5>` : ""}${material.items.map((row) => itemHtml(row)).join("")}</section>`).join("")}</div>` : ""}
+    </section>`;
   }
 
   function renderNotesView() {
@@ -377,16 +448,21 @@ export function createAnnotationsUi({ getState, api, toast, openPaper, renderMar
     const sourceSelect = document.getElementById("notesSource");
     sourceSelect.replaceChildren(...[["", ui("全部来源", "All sources")], ["pdf", "PDF"], ["wx", ui("公众号", "WeChat")], ["web", ui("网页", "Web")], ["alphaxiv", ui("alphaXiv 同步", "From alphaXiv")]].map(([value, label]) => new Option(label, value)));
     sourceSelect.value = filters.source;
-    const groupSelect = document.getElementById("notesGroup");
-    groupSelect.replaceChildren(new Option(ui("按论文分组", "Group by paper"), "paper"), new Option(ui("按时间", "By time"), "time"));
-    groupSelect.value = filters.group;
+    const sortSelect = document.getElementById("notesSort");
+    sortSelect.replaceChildren(new Option(ui("最近划线的在前", "Most recent first"), "recent"), new Option(ui("笔记多的在前", "Most highlights first"), "count"), new Option(ui("按标题", "By title"), "title"));
+    sortSelect.value = filters.sort;
     document.getElementById("notesOnlyWithNote").checked = filters.onlyNotes;
 
     const rows = filtered();
     const list = document.getElementById("notesList");
-    const paperCount = new Set(rows.map((row) => row.paperId || `loose:${row.docKeys[0]}`)).size;
+    const groups = rows.length ? notesGroups(rows) : [];
+    const expandAll = document.getElementById("notesExpandAll");
+    const allOpen = groups.length > 0 && groups.every((group) => groupOpen(group.key, groups.length));
+    expandAll.hidden = groups.length < 2;
+    expandAll.textContent = allOpen ? ui("全部收起", "Collapse all") : ui("全部展开", "Expand all");
+    expandAll.dataset.mode = allOpen ? "collapse" : "expand";
     document.getElementById("notesSummary").textContent = annotations.length
-      ? ui(`共 ${rows.length} 条高亮，来自 ${paperCount} 篇`, `${rows.length} highlights from ${paperCount} sources`)
+      ? ui(`${groups.length} 篇文章，共 ${rows.length} 条高亮${filtersActive() ? "（已筛选）" : ""}`, `${groups.length} articles, ${rows.length} highlights${filtersActive() ? " (filtered)" : ""}`)
       : "";
     if (!annotations.length) {
       list.innerHTML = `<div class="annot-empty-state"><p>${ui("还没有任何高亮笔记。", "No highlights yet.")}</p><p class="muted">${ui("在网页、公众号或 LLM_in_PDF 打开的 PDF 上点 Paper_Mind 图标，打开「划线笔记」，选中文字就能划线。划过的线都会汇总到这里。", "Select text on any web page or WeChat article and a small icon appears; for PDFs, select text in the LLM_in_PDF reader. Everything you highlight is collected here.")}</p></div>`;
@@ -396,15 +472,58 @@ export function createAnnotationsUi({ getState, api, toast, openPaper, renderMar
       list.innerHTML = `<p class="muted annot-empty">${ui("没有符合筛选条件的高亮。", "No highlights match these filters.")}</p>`;
       return;
     }
-    if (filters.group === "time") {
-      list.innerHTML = rows.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).map((row) => itemHtml(row, { showSource: true })).join("");
-      return;
+    list.innerHTML = groups.map((group) => groupHtml(group, groups.length)).join("");
+  }
+
+  function toggleGroup(key, open) {
+    if (open) {
+      openGroups.add(key);
+      closedGroups.delete(key);
+    } else {
+      openGroups.delete(key);
+      closedGroups.add(key);
     }
-    list.innerHTML = notesGroups(rows).map((group) => `<section class="annot-group annot-paper-group">
-        <h4>${group.paper ? `<button type="button" class="link-button annot-paper-title" data-annot-paper="${escapeHtml(group.paper.id)}">${escapeHtml(group.title)}</button>` : escapeHtml(group.title)} <span class="annot-count">${group.items.length}</span>
-          ${!group.paper && group.arxivId ? `<button type="button" class="secondary-button small-button" data-annot-save-arxiv="${escapeHtml(group.arxivId)}" data-annot-save-title="${escapeHtml(group.items.find((row) => row.title)?.title || "")}">${ui("收藏到论文库", "Save to library")}</button>` : ""}</h4>
-        ${group.items.map((row) => itemHtml(row)).join("")}
-      </section>`).join("");
+  }
+
+  async function handleGroupAction(element) {
+    const key = element.closest("[data-annot-group]")?.dataset.annotGroup;
+    if (!key) return;
+    const act = element.dataset.annotGroupAct;
+    const rows = annotations.filter((row) => groupKeyOf(row) === key);
+    if (act === "toggle") {
+      const groups = notesGroups(filtered());
+      toggleGroup(key, !groupOpen(key, groups.length));
+      renderNotesView();
+    } else if (act === "export") {
+      const [group] = notesGroups(rows);
+      if (!group) return;
+      const name = group.paper ? group.paper.title : group.title;
+      const parts = group.materials.map((material) => ({ ...material, title: material.title ? `${name} · ${material.title}` : name }));
+      downloadMarkdown(A.annotationsToMarkdown(parts, { language: lang(), labels: settings.labels }), `${safeName(name)}-${ui("笔记", "notes")}.md`);
+    } else if (act === "delete") {
+      pendingGroupDelete.clear();
+      pendingGroupDelete.add(key);
+      renderNotesView();
+    } else if (act === "cancel-delete") {
+      pendingGroupDelete.delete(key);
+      renderNotesView();
+    } else if (act === "confirm-delete") {
+      element.disabled = true;
+      try {
+        const result = await api("/api/annotations/delete", { method: "POST", body: JSON.stringify({ ids: rows.map((row) => row.id) }) });
+        const gone = new Set(rows.map((row) => row.id));
+        annotations = annotations.filter((row) => !gone.has(row.id));
+        pendingGroupDelete.delete(key);
+        openGroups.delete(key);
+        closedGroups.delete(key);
+        refreshViews();
+        const synced = rows.some((row) => row.external?.source === "alphaxiv");
+        toast(ui(`已删除 ${result.deleted} 条${synced ? "；其中从 alphaXiv 同步来的，以后同步也不会再加回来" : ""}`, `Deleted ${result.deleted}${synced ? "; synced alphaXiv notes will not come back on the next sync" : ""}`));
+      } catch (err) {
+        element.disabled = false;
+        toast(err.message);
+      }
+    }
   }
 
   function downloadMarkdown(markdown, filename) {
@@ -495,8 +614,8 @@ export function createAnnotationsUi({ getState, api, toast, openPaper, renderMar
     }
     const when = new Date(last.at).toLocaleString(lang() === "en" ? "en-US" : "zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
     status.textContent = ui(
-      `上次同步 ${when}：alphaXiv 上共 ${last.total} 条笔记（${last.papers} 篇论文），新增 ${last.added}、更新 ${last.updated}、未变 ${last.unchanged}${last.keptLocal ? `，${last.keptLocal} 条你在这里改过的保留了这里的版本` : ""}。`,
-      `Last sync ${when}: ${last.total} notes on alphaXiv (${last.papers} papers); ${last.added} added, ${last.updated} updated, ${last.unchanged} unchanged${last.keptLocal ? `, ${last.keptLocal} edited here kept` : ""}.`
+      `上次同步 ${when}：alphaXiv 上共 ${last.total} 条笔记（${last.papers} 篇论文），新增 ${last.added}、更新 ${last.updated}、未变 ${last.unchanged}${last.keptLocal ? `，${last.keptLocal} 条你在这里改过的保留了这里的版本` : ""}${last.dismissed ? `，${last.dismissed} 条你在这里删过的没再加回来` : ""}。`,
+      `Last sync ${when}: ${last.total} notes on alphaXiv (${last.papers} papers); ${last.added} added, ${last.updated} updated, ${last.unchanged} unchanged${last.keptLocal ? `, ${last.keptLocal} edited here kept` : ""}${last.dismissed ? `, ${last.dismissed} deleted here not re-added` : ""}.`
     );
   }
 
@@ -509,6 +628,11 @@ export function createAnnotationsUi({ getState, api, toast, openPaper, renderMar
     const paperButton = event.target.closest("[data-annot-paper]");
     if (paperButton) {
       openPaper(paperButton.dataset.annotPaper);
+      return;
+    }
+    const groupAction = event.target.closest("[data-annot-group-act]");
+    if (groupAction) {
+      await handleGroupAction(groupAction);
       return;
     }
     const button = event.target.closest("button");
@@ -591,9 +715,15 @@ export function createAnnotationsUi({ getState, api, toast, openPaper, renderMar
     });
     document.getElementById("notesSearch")?.addEventListener("input", (event) => {
       filters.query = event.target.value;
+      closedGroups.clear();
       renderNotesView();
     });
-    for (const [id, key] of [["notesSource", "source"], ["notesTag", "tagId"], ["notesGroup", "group"]]) {
+    document.getElementById("notesExpandAll")?.addEventListener("click", (event) => {
+      const open = event.currentTarget.dataset.mode !== "collapse";
+      for (const group of notesGroups(filtered())) toggleGroup(group.key, open);
+      renderNotesView();
+    });
+    for (const [id, key] of [["notesSource", "source"], ["notesTag", "tagId"], ["notesSort", "sort"]]) {
       document.getElementById(id)?.addEventListener("change", (event) => {
         filters[key] = event.target.value;
         renderNotesView();

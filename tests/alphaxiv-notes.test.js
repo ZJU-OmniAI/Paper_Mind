@@ -64,7 +64,7 @@ test('syncing adds new notes, attaches them to saved papers, updates changed one
   await api('/api/import', { papers: [], tags: [], topicPacks: [], annotations: [] });
   const saved = (await api('/api/papers', { title: 'Towards an AI co-scientist', sourceUrl: 'https://www.alphaxiv.org/abs/2502.18864', duplicateAction: 'create' })).paper;
   const first = [note(), note({ id: 'other', universalId: '2601.00001v1', paperTitle: 'Unsaved paper', body: '没收藏的论文上的笔记' })].map(alphaxivNoteToAnnotation);
-  assert.deepEqual(await importExternalAnnotations(first), { added: 2, updated: 0, unchanged: 0, keptLocal: 0, attached: 1, skipped: 0 });
+  assert.deepEqual(await importExternalAnnotations(first), { added: 2, updated: 0, unchanged: 0, keptLocal: 0, attached: 1, skipped: 0, dismissed: 0 });
   const rows = await listAnnotations();
   assert.equal(rows.find((row) => row.id === 'ax_01a094da-5d28-7f13-ae06-1f9562f33cdb').paperId, saved.id);
   assert.equal(rows.find((row) => row.id === 'ax_other').paperId, '');
@@ -89,4 +89,20 @@ test('syncing adds new notes, attaches them to saved papers, updates changed one
   // 备份里带着来源信息
   const backup = await api('/api/export', undefined, 'GET');
   assert.equal(backup.store.annotations.find((row) => row.id === 'ax_other').external.source, 'alphaxiv');
+});
+
+test('notes deleted in Paper_Mind, one by one or a whole article at once, are not added back by the next sync', async () => {
+  await api('/api/import', { papers: [], tags: [], topicPacks: [], annotations: [] });
+  const notes = [note(), note({ id: 'second', body: '第二条' }), note({ id: 'third', universalId: '2601.00002v1', paperTitle: 'Another', body: '另一篇' })];
+  assert.equal((await importExternalAnnotations(notes.map(alphaxivNoteToAnnotation))).added, 3);
+  // 整篇删：一次删两条（再带一个不存在的编号也不报错）
+  const result = await api('/api/annotations/delete', { ids: ['ax_01a094da-5d28-7f13-ae06-1f9562f33cdb', 'ax_second', 'ax_missing'] });
+  assert.equal(result.deleted, 2);
+  // 单条删
+  await api('/api/annotations/ax_third', undefined, 'DELETE');
+  assert.equal((await listAnnotations()).length, 0);
+  const again = await importExternalAnnotations([...notes, note({ id: 'fresh', body: 'alphaXiv 上新写的' })].map(alphaxivNoteToAnnotation));
+  assert.equal(again.dismissed, 3, '删过的不加回来');
+  assert.equal(again.added, 1, '新写的照常同步');
+  assert.deepEqual((await listAnnotations()).map((row) => row.id), ['ax_fresh']);
 });
