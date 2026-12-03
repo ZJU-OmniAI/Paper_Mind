@@ -19,96 +19,116 @@ For example, agent optimization, OPD and a team label can all belong to this one
 比如，智能体优化、OPD、某个团队，三个标签可以同时属于这一篇论文。
 
 5
-00:00:29,560 --> 00:00:36,184
-When saving a paper, keep its authors, year and venue. Missing details can be looked up.
-所以，收藏时先保留作者、年份和出处，缺失的信息还能补查。
+00:00:29,560 --> 00:00:37,672
+When saving a paper, keep its authors, year and venue. Missing details can be filled in from the paper’s identifier.
+所以，收藏时先保留作者、年份和出处，缺失的信息还能按论文编号补全。
 
 6
-00:00:36,680 --> 00:00:43,328
+00:00:38,160 --> 00:00:44,808
 Give this paper several tags. This example is about both agent optimization and evaluation.
 再给同一篇论文选上多个标签。这里既是智能体优化，也关注评估与可靠性。
 
 7
-00:00:43,840 --> 00:00:47,056
+00:00:45,320 --> 00:00:48,536
 Add one sentence about why this paper mattered to you.
 再用一句话，留下你当时关注它的理由。
 
 8
-00:00:47,560 --> 00:00:54,088
+00:00:49,040 --> 00:00:55,568
 Later, start with the idea you remember: agent optimization. It leads to an existing tag.
 下次只记得智能体优化，就从这个概念找到已有标签。
 
 9
-00:00:54,600 --> 00:01:01,008
+00:00:56,080 --> 00:01:02,488
 That tag finds three related papers. Suggestions show which clue can narrow them further.
 选中这个标签，先找到三篇相关论文。系统会提示还能怎样缩小范围。
 
 10
-00:01:01,520 --> 00:01:06,824
+00:01:03,000 --> 00:01:08,304
 Add evaluation. Only papers with both tags remain: two papers.
 再选评估与可靠性，只看同时包含两个标签的论文，就剩两篇。
 
 11
-00:01:07,320 --> 00:01:13,824
+00:01:08,800 --> 00:01:15,304
 Search a remembered phrase. Your own sentence and matching notes make it clear: that is the one.
 再搜一点记得的内容，看到当时那句话和命中笔记：对，就是这篇。
 
 12
-00:01:14,320 --> 00:01:20,224
-Keep commentary, saved article text and notes with the same paper, ready to revisit.
-相关解读、剪藏正文和笔记，放在同一篇论文里，方便回看。
+00:01:15,800 --> 00:01:23,216
+Back in the paper, turn on highlights and notes for this page from the popup. Until then, it stays out of the way.
+接着读原文：在弹窗里为这一页打开划线笔记，不打开就不打扰。
 
 13
-00:01:20,720 --> 00:01:26,768
-Track To read, Reading, Read and Revisit separately from your concept tags.
-未读、在读、已读和待重读单独管理，不占用概念标签。
+00:01:23,720 --> 00:01:30,824
+Select text, and five colors mark key points, methods, results, doubts and ideas.
+选中文字，五种颜色分别标出重点、方法、数据、存疑和灵感。
 
 14
-00:01:27,280 --> 00:01:33,112
-AI uses your tags and linked papers to explain each tag’s meaning and scope.
-大模型根据你选的标签和关联论文生成说明，解释它的含义与适用范围。
+00:01:31,320 --> 00:01:36,240
+Notes sit in the margins like comments, and your highlights are still there next time.
+笔记像批注一样排在正文两侧；下次打开，高亮还在原来的位置。
 
 15
-00:01:33,600 --> 00:01:38,352
-Translate the abstract to return quickly to the paper’s main ideas.
-摘要翻译，让你更快回到论文的核心内容。
+00:01:36,720 --> 00:01:45,648
+Highlights from web pages, WeChat articles and PDFs gather by article on the Notes page, with your alphaXiv notes synced in.
+网页、公众号和 PDF 里的高亮，按文章汇总到笔记页，还能同步 alphaXiv 笔记。
 
 16
-00:01:38,840 --> 00:01:44,120
-Related papers are connected through shared tags, so you can keep following the idea.
-相似论文按共享标签关联，帮你顺着线索继续阅读。
+00:01:46,160 --> 00:01:53,024
+Commentary, saved article text and highlights all stay with the same paper, ready when you come back.
+相关解读、剪藏正文和高亮笔记，都归在同一篇论文里，回看时一目了然。
 
 17
-00:01:44,640 --> 00:01:51,432
+00:01:53,520 --> 00:01:58,512
+Translate an abstract in one click to get back to the paper’s main ideas.
+摘要可以一键翻译，更快回到论文的核心内容。
+
+18
+00:01:59,000 --> 00:02:05,792
 The map shows both sides: one tag can link many papers, and one paper can have several tags.
 标签映射还能看到：一个标签关联多篇论文，一篇论文也有多个标签。
 
-18
-00:01:51,920 --> 00:01:59,720
+19
+00:02:06,280 --> 00:02:14,080
 Topic packs use inclusion and exclusion tags to collect relevant papers automatically for your next reading group.
 用包含和排除标签组成主题包，自动汇集相关论文，为下一次组会做准备。
 
-19
-00:02:00,200 --> 00:02:06,440
-Connect Claude Code or Codex through a local bridge, choosing your model and reasoning effort.
-通过本机桥接接入 Claude Code 或 Codex，自选模型与思考强度。
-
 20
-00:02:06,960 --> 00:02:10,680
-Or connect a compatible model API you already use.
-也可以接入你常用的兼容模型 API。
+00:02:14,560 --> 00:02:21,592
+Every tag has context: AI uses your tags and linked papers to explain its meaning and scope.
+每个标签都有说明：大模型根据你选的标签和关联论文，解释它的含义与范围。
 
 21
-00:02:11,160 --> 00:02:18,792
-No sign-up. Basic capture and search need no model, with bilingual UI and light or dark themes.
-无需注册，基础收藏与查找无需模型，还支持双语和深浅主题。
+00:02:22,080 --> 00:02:30,000
+Topic analysis compares the design thinking of papers under one tag. Closer on the chart means closer in design.
+专题分析比较同一标签下论文的设计理念：在图上离得越近，思路越接近。
 
 22
-00:02:19,280 --> 00:02:25,304
-Your library stays on your device, with import, export and automatic backups.
-论文库留在本地，支持导入导出和自动备份。
+00:02:30,480 --> 00:02:36,792
+In the design matrix, the same color means the same design choice, so differences stand out.
+对照表里，同色就是同一种设计选择，分歧在哪一眼可见。
 
 23
-00:02:25,800 --> 00:02:33,840
-Paper Mind. Find your papers through the ideas you remember. Open source, lightweight, and ready for your next paper.
-Paper Mind，通过脑海中的标签，找到你的论文。开源，轻量，从下一篇开始。
+00:02:37,280 --> 00:02:46,472
+Deep exploration fuses the design principles of two to four tags. The fusion map shows which principles each idea borrows.
+深度探索把两到四个标签的设计理念交叉融合，融合图标出每个想法借用了哪些理念。
+
+24
+00:02:46,960 --> 00:02:54,016
+Each idea explains how the principles combine and what to test, and you can keep discussing it with your research agent.
+每个想法都说明怎样融合、要检验什么假设，还能继续和研究智能体讨论。
+
+25
+00:02:54,520 --> 00:03:02,104
+Connect Claude Code or Codex on your machine with your choice of model and effort, or use a compatible model API.
+接入本机的 Claude Code 或 Codex，自选模型与思考强度；也可以用兼容的模型 API。
+
+26
+00:03:02,600 --> 00:03:11,648
+No sign-up, and the basics need no model. Your library stays local, with two languages, dark mode and automatic backups.
+无需注册，基础功能不用模型；论文库留在本地，支持中英双语、深色模式和自动备份。
+
+27
+00:03:12,160 --> 00:03:21,688
+Paper Mind. Find papers through the ideas you remember, keep your notes, and let agents help you understand a field. Open source and lightweight.
+Paper Mind：用标签找回论文，用笔记留住理解，用智能体读懂一个方向。开源，轻量，从下一篇开始。

@@ -5,7 +5,7 @@
     "rate": "-8%",
     "pitch": "-5Hz"
   },
-  "duration": 156.6,
+  "duration": 205.44,
   "resolution": "1920x1080",
   "subtitles": [
     "zh",
@@ -28,35 +28,43 @@
     },
     {
       "id": "search",
-      "start": 49.8
+      "start": 50.92
+    },
+    {
+      "id": "highlight",
+      "start": 78.96
     },
     {
       "id": "organize",
-      "start": 77.84
-    },
-    {
-      "id": "tags",
-      "start": 91.32
+      "start": 108.92
     },
     {
       "id": "discovery",
-      "start": 98.88
+      "start": 117.04
     },
     {
       "id": "topics",
-      "start": 116.84
+      "start": 129.24
+    },
+    {
+      "id": "analysis",
+      "start": 137.24
+    },
+    {
+      "id": "explore",
+      "start": 159.32
     },
     {
       "id": "models",
-      "start": 124.84
+      "start": 176.32
     },
     {
       "id": "data",
-      "start": 136.2
+      "start": 185.28
     },
     {
       "id": "outro",
-      "start": 148.44
+      "start": 194.72
     }
   ],
   "shots": [
@@ -67,7 +75,7 @@
       "end": 6.76,
       "speechStart": 0.16,
       "speechEnd": 6.424,
-      "sourceStartFrame": 32,
+      "sourceStartFrame": 75,
       "frames": 169
     },
     {
@@ -77,7 +85,7 @@
       "end": 13.52,
       "speechStart": 6.92,
       "speechEnd": 13.184000000000001,
-      "sourceStartFrame": 229,
+      "sourceStartFrame": 272,
       "frames": 169
     },
     {
@@ -87,7 +95,7 @@
       "end": 22,
       "speechStart": 13.68,
       "speechEnd": 21.672,
-      "sourceStartFrame": 423,
+      "sourceStartFrame": 467,
       "frames": 212
     },
     {
@@ -97,198 +105,238 @@
       "end": 29.72,
       "speechStart": 22.16,
       "speechEnd": 29.36,
-      "sourceStartFrame": 662,
+      "sourceStartFrame": 706,
       "frames": 193
     },
     {
       "scene": "capture",
       "beat": 0,
       "start": 29.72,
-      "end": 36.8,
+      "end": 37.92,
       "speechStart": 29.88,
-      "speechEnd": 36.455999999999996,
-      "sourceStartFrame": 902,
-      "frames": 177
+      "speechEnd": 37.583999999999996,
+      "sourceStartFrame": 951,
+      "frames": 205
     },
     {
       "scene": "capture",
       "beat": 1,
-      "start": 36.8,
-      "end": 45.2,
-      "speechStart": 36.959999999999994,
-      "speechEnd": 44.879999999999995,
-      "sourceStartFrame": 1134,
+      "start": 37.92,
+      "end": 46.32,
+      "speechStart": 38.08,
+      "speechEnd": 46,
+      "sourceStartFrame": 1212,
       "frames": 210
     },
     {
       "scene": "capture",
       "beat": 2,
-      "start": 45.2,
-      "end": 49.8,
-      "speechStart": 45.36,
-      "speechEnd": 49.44,
-      "sourceStartFrame": 1398,
+      "start": 46.32,
+      "end": 50.92,
+      "speechStart": 46.48,
+      "speechEnd": 50.559999999999995,
+      "sourceStartFrame": 1475,
       "frames": 115
     },
     {
       "scene": "search",
       "beat": 0,
-      "start": 49.8,
-      "end": 55.76,
-      "speechStart": 49.959999999999994,
-      "speechEnd": 55.431999999999995,
-      "sourceStartFrame": 1584,
+      "start": 50.92,
+      "end": 56.88,
+      "speechStart": 51.08,
+      "speechEnd": 56.552,
+      "sourceStartFrame": 1663,
       "frames": 149
     },
     {
       "scene": "search",
       "beat": 1,
-      "start": 55.76,
-      "end": 63.64,
-      "speechStart": 55.919999999999995,
-      "speechEnd": 63.288,
-      "sourceStartFrame": 1794,
+      "start": 56.88,
+      "end": 64.76,
+      "speechStart": 57.04,
+      "speechEnd": 64.408,
+      "sourceStartFrame": 1873,
       "frames": 197
     },
     {
       "scene": "search",
       "beat": 2,
-      "start": 63.64,
-      "end": 70.56,
-      "speechStart": 63.8,
-      "speechEnd": 70.232,
-      "sourceStartFrame": 2047,
+      "start": 64.76,
+      "end": 71.68,
+      "speechStart": 64.92,
+      "speechEnd": 71.352,
+      "sourceStartFrame": 2127,
       "frames": 173
     },
     {
       "scene": "search",
       "beat": 3,
-      "start": 70.56,
-      "end": 77.84,
-      "speechStart": 70.72,
-      "speechEnd": 77.488,
-      "sourceStartFrame": 2274,
+      "start": 71.68,
+      "end": 78.96,
+      "speechStart": 71.84,
+      "speechEnd": 78.608,
+      "sourceStartFrame": 2352,
       "frames": 182
     },
     {
-      "scene": "organize",
+      "scene": "highlight",
       "beat": 0,
-      "start": 77.84,
-      "end": 84.4,
-      "speechStart": 78,
-      "speechEnd": 84.048,
-      "sourceStartFrame": 2530,
-      "frames": 164
+      "start": 78.96,
+      "end": 85.96,
+      "speechStart": 79.11999999999999,
+      "speechEnd": 85.6,
+      "sourceStartFrame": 2573,
+      "frames": 175
     },
     {
-      "scene": "organize",
+      "scene": "highlight",
       "beat": 1,
-      "start": 84.4,
-      "end": 91.32,
-      "speechStart": 84.56,
-      "speechEnd": 90.992,
-      "sourceStartFrame": 2765,
-      "frames": 173
+      "start": 85.96,
+      "end": 93.24,
+      "speechStart": 86.11999999999999,
+      "speechEnd": 92.88799999999999,
+      "sourceStartFrame": 2795,
+      "frames": 182
     },
     {
-      "scene": "tags",
-      "beat": 0,
-      "start": 91.32,
-      "end": 98.88,
-      "speechStart": 91.47999999999999,
-      "speechEnd": 98.55999999999999,
-      "sourceStartFrame": 2999,
-      "frames": 189
-    },
-    {
-      "scene": "discovery",
-      "beat": 0,
-      "start": 98.88,
-      "end": 103.56,
-      "speechStart": 99.03999999999999,
-      "speechEnd": 103.216,
-      "sourceStartFrame": 3254,
-      "frames": 117
-    },
-    {
-      "scene": "discovery",
-      "beat": 1,
-      "start": 103.56,
-      "end": 109.6,
-      "speechStart": 103.72,
-      "speechEnd": 109.264,
-      "sourceStartFrame": 3425,
-      "frames": 151
-    },
-    {
-      "scene": "discovery",
+      "scene": "highlight",
       "beat": 2,
-      "start": 109.6,
-      "end": 116.84,
-      "speechStart": 109.75999999999999,
-      "speechEnd": 116.50399999999999,
-      "sourceStartFrame": 3670,
+      "start": 93.24,
+      "end": 100.28,
+      "speechStart": 93.39999999999999,
+      "speechEnd": 99.952,
+      "sourceStartFrame": 3164,
+      "frames": 176
+    },
+    {
+      "scene": "highlight",
+      "beat": 3,
+      "start": 100.28,
+      "end": 108.92,
+      "speechStart": 100.44,
+      "speechEnd": 108.6,
+      "sourceStartFrame": 3394,
+      "frames": 216
+    },
+    {
+      "scene": "organize",
+      "beat": 0,
+      "start": 108.92,
+      "end": 117.04,
+      "speechStart": 109.08,
+      "speechEnd": 116.712,
+      "sourceStartFrame": 3677,
+      "frames": 203
+    },
+    {
+      "scene": "discovery",
+      "beat": 0,
+      "start": 117.04,
+      "end": 122,
+      "speechStart": 117.2,
+      "speechEnd": 121.64,
+      "sourceStartFrame": 3947,
+      "frames": 124
+    },
+    {
+      "scene": "discovery",
+      "beat": 1,
+      "start": 122,
+      "end": 129.24,
+      "speechStart": 122.16,
+      "speechEnd": 128.904,
+      "sourceStartFrame": 4166,
       "frames": 181
     },
     {
       "scene": "topics",
       "beat": 0,
-      "start": 116.84,
-      "end": 124.84,
-      "speechStart": 117,
-      "speechEnd": 124.488,
-      "sourceStartFrame": 3917,
+      "start": 129.24,
+      "end": 137.24,
+      "speechStart": 129.4,
+      "speechEnd": 136.888,
+      "sourceStartFrame": 4428,
       "frames": 200
     },
     {
-      "scene": "models",
+      "scene": "analysis",
       "beat": 0,
-      "start": 124.84,
-      "end": 131.92,
-      "speechStart": 125,
-      "speechEnd": 131.576,
-      "sourceStartFrame": 4178,
-      "frames": 177
+      "start": 137.24,
+      "end": 145.24,
+      "speechStart": 137.4,
+      "speechEnd": 144.888,
+      "sourceStartFrame": 4696,
+      "frames": 200
+    },
+    {
+      "scene": "analysis",
+      "beat": 1,
+      "start": 145.24,
+      "end": 153.12,
+      "speechStart": 145.4,
+      "speechEnd": 152.792,
+      "sourceStartFrame": 5087,
+      "frames": 197
+    },
+    {
+      "scene": "analysis",
+      "beat": 2,
+      "start": 153.12,
+      "end": 159.32,
+      "speechStart": 153.28,
+      "speechEnd": 158.968,
+      "sourceStartFrame": 5338,
+      "frames": 155
+    },
+    {
+      "scene": "explore",
+      "beat": 0,
+      "start": 159.32,
+      "end": 168.6,
+      "speechStart": 159.48,
+      "speechEnd": 168.26399999999998,
+      "sourceStartFrame": 5573,
+      "frames": 232
+    },
+    {
+      "scene": "explore",
+      "beat": 1,
+      "start": 168.6,
+      "end": 176.32,
+      "speechStart": 168.76,
+      "speechEnd": 175.98399999999998,
+      "sourceStartFrame": 5853,
+      "frames": 193
     },
     {
       "scene": "models",
-      "beat": 1,
-      "start": 131.92,
-      "end": 136.2,
-      "speechStart": 132.07999999999998,
-      "speechEnd": 135.87199999999999,
-      "sourceStartFrame": 4407,
-      "frames": 107
+      "beat": 0,
+      "start": 176.32,
+      "end": 185.28,
+      "speechStart": 176.48,
+      "speechEnd": 184.952,
+      "sourceStartFrame": 12449,
+      "frames": 224
     },
     {
       "scene": "data",
       "beat": 0,
-      "start": 136.2,
-      "end": 143.12,
-      "speechStart": 136.35999999999999,
-      "speechEnd": 142.79199999999997,
-      "sourceStartFrame": 4583,
-      "frames": 173
-    },
-    {
-      "scene": "data",
-      "beat": 1,
-      "start": 143.12,
-      "end": 148.44,
-      "speechStart": 143.28,
-      "speechEnd": 148.104,
-      "sourceStartFrame": 4808,
-      "frames": 133
+      "start": 185.28,
+      "end": 194.72,
+      "speechStart": 185.44,
+      "speechEnd": 194.368,
+      "sourceStartFrame": 12732,
+      "frames": 236
     },
     {
       "scene": "outro",
       "beat": 0,
-      "start": 148.44,
-      "end": 156.6,
-      "speechStart": 148.6,
-      "speechEnd": 156.28,
-      "sourceStartFrame": 4968,
-      "frames": 204
+      "start": 194.72,
+      "end": 205.44,
+      "speechStart": 194.88,
+      "speechEnd": 205.10399999999998,
+      "sourceStartFrame": 12994,
+      "frames": 268
     }
   ]
 }

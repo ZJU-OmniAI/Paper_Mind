@@ -10,7 +10,7 @@ New here? [Load the extension](../README.md#quick-start) first. Saving and tag f
 
 ## 01 · Open a paper and click Paper_Mind in the toolbar
 
-The extension attempts to bring the page's **title, abstract, authors, year, venue, source link and selected text** into the capture popup. Check the extracted content and edit or complete any missing fields.
+The extension attempts to bring the page's **title, abstract, authors, year, venue, source link and selected text** into the capture popup. Check the extracted content and edit or complete any missing fields. The **🖍 Highlights & notes** switch at the top turns on highlighting for this page (see [Highlight as you read](../README.md#highlight-as-you-read)); you can leave it off while saving.
 
 <p align="center"><img src="../assets/screenshots/step-01-capture-en.png" width="400" alt="Step 1: the capture popup contains the sample paper's extracted title, abstract, source link and selected text"></p>
 
@@ -69,3 +69,9 @@ Click **Reading Papers with Evidence-Aware Agents**. Its detail page shows the s
 You have gone from a research topic back to the paper—and the reason you wanted to read it again.
 
 ![Step 8: opening the same paper from the tag results reveals its abstract, both tags, source link and previously saved reading note](../assets/screenshots/step-08-paper-detail-en.png)
+
+## What's next
+
+- **Keep reading with highlights.** Turn on **Highlights & notes** on the paper's page, highlight in five colors and add notes; every highlight is gathered on the Notes page. See [Highlight as you read](../README.md#highlight-as-you-read).
+- **Understand a research direction.** Open a tag's topic analysis to compare its papers on a design-space chart and in a design matrix. See [the README section](../README.md#understand-a-research-direction-through-its-papers).
+- **Fuse ideas across tags.** Choose 2–4 tags in Deep exploration. See [the README section](../README.md#fuse-design-principles-across-tags-for-new-ideas).

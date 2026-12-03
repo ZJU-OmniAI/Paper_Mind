@@ -22,9 +22,9 @@ For example, agent optimization, OPD and a team label can all belong to this one
 
 ## 00:29 · 01 · 收藏时，把线索一起留下
 
-所以，收藏时先保留作者、年份和出处，缺失的信息还能补查。
+所以，收藏时先保留作者、年份和出处，缺失的信息还能按论文编号补全。
 
-When saving a paper, keep its authors, year and venue. Missing details can be looked up.
+When saving a paper, keep its authors, year and venue. Missing details can be filled in from the paper’s identifier.
 
 再给同一篇论文选上多个标签。这里既是智能体优化，也关注评估与可靠性。
 
@@ -34,7 +34,7 @@ Give this paper several tags. This example is about both agent optimization and 
 
 Add one sentence about why this paper mattered to you.
 
-## 00:49 · 02 · 用标签组合，逐步找回
+## 00:50 · 02 · 用标签组合，逐步找回
 
 下次只记得智能体优化，就从这个概念找到已有标签。
 
@@ -52,64 +52,84 @@ Add evaluation. Only papers with both tags remain: two papers.
 
 Search a remembered phrase. Your own sentence and matching notes make it clear: that is the one.
 
-## 01:17 · 03 · 资料和进度，各就其位
+## 01:18 · 03 · 接着读：边读边划线
 
-相关解读、剪藏正文和笔记，放在同一篇论文里，方便回看。
+接着读原文：在弹窗里为这一页打开划线笔记，不打开就不打扰。
 
-Keep commentary, saved article text and notes with the same paper, ready to revisit.
+Back in the paper, turn on highlights and notes for this page from the popup. Until then, it stays out of the way.
 
-未读、在读、已读和待重读单独管理，不占用概念标签。
+选中文字，五种颜色分别标出重点、方法、数据、存疑和灵感。
 
-Track To read, Reading, Read and Revisit separately from your concept tags.
+Select text, and five colors mark key points, methods, results, doubts and ideas.
 
-## 01:31 · 04 · 每个标签，都有说明
+笔记像批注一样排在正文两侧；下次打开，高亮还在原来的位置。
 
-大模型根据你选的标签和关联论文生成说明，解释它的含义与适用范围。
+Notes sit in the margins like comments, and your highlights are still there next time.
 
-AI uses your tags and linked papers to explain each tag’s meaning and scope.
+网页、公众号和 PDF 里的高亮，按文章汇总到笔记页，还能同步 alphaXiv 笔记。
 
-## 01:38 · 05 · 找回之后，继续阅读
+Highlights from web pages, WeChat articles and PDFs gather by article on the Notes page, with your alphaXiv notes synced in.
 
-摘要翻译，让你更快回到论文的核心内容。
+## 01:48 · 04 · 资料和笔记，归在一处
 
-Translate the abstract to return quickly to the paper’s main ideas.
+相关解读、剪藏正文和高亮笔记，都归在同一篇论文里，回看时一目了然。
 
-相似论文按共享标签关联，帮你顺着线索继续阅读。
+Commentary, saved article text and highlights all stay with the same paper, ready when you come back.
 
-Related papers are connected through shared tags, so you can keep following the idea.
+## 01:57 · 05 · 顺着线索，继续阅读
+
+摘要可以一键翻译，更快回到论文的核心内容。
+
+Translate an abstract in one click to get back to the paper’s main ideas.
 
 标签映射还能看到：一个标签关联多篇论文，一篇论文也有多个标签。
 
 The map shows both sides: one tag can link many papers, and one paper can have several tags.
 
-## 01:56 · 06 · 积累成一个研究方向
+## 02:09 · 06 · 积累成一个研究方向
 
 用包含和排除标签组成主题包，自动汇集相关论文，为下一次组会做准备。
 
 Topic packs use inclusion and exclusion tags to collect relevant papers automatically for your next reading group.
 
-## 02:04 · 07 · 选择你习惯的模型
+## 02:17 · 07 · 读懂一个方向
 
-通过本机桥接接入 Claude Code 或 Codex，自选模型与思考强度。
+每个标签都有说明：大模型根据你选的标签和关联论文，解释它的含义与范围。
 
-Connect Claude Code or Codex through a local bridge, choosing your model and reasoning effort.
+Every tag has context: AI uses your tags and linked papers to explain its meaning and scope.
 
-也可以接入你常用的兼容模型 API。
+专题分析比较同一标签下论文的设计理念：在图上离得越近，思路越接近。
 
-Or connect a compatible model API you already use.
+Topic analysis compares the design thinking of papers under one tag. Closer on the chart means closer in design.
 
-## 02:16 · 08 · 轻量使用，安心积累
+对照表里，同色就是同一种设计选择，分歧在哪一眼可见。
 
-无需注册，基础收藏与查找无需模型，还支持双语和深浅主题。
+In the design matrix, the same color means the same design choice, so differences stand out.
 
-No sign-up. Basic capture and search need no model, with bilingual UI and light or dark themes.
+## 02:39 · 08 · 融合不同方向，获得新想法
 
-论文库留在本地，支持导入导出和自动备份。
+深度探索把两到四个标签的设计理念交叉融合，融合图标出每个想法借用了哪些理念。
 
-Your library stays on your device, with import, export and automatic backups.
+Deep exploration fuses the design principles of two to four tags. The fusion map shows which principles each idea borrows.
 
-## 02:28 · Paper_Mind
+每个想法都说明怎样融合、要检验什么假设，还能继续和研究智能体讨论。
 
-Paper Mind，通过脑海中的标签，找到你的论文。开源，轻量，从下一篇开始。
+Each idea explains how the principles combine and what to test, and you can keep discussing it with your research agent.
 
-Paper Mind. Find your papers through the ideas you remember. Open source, lightweight, and ready for your next paper.
+## 02:56 · 09 · 选择你习惯的模型
+
+接入本机的 Claude Code 或 Codex，自选模型与思考强度；也可以用兼容的模型 API。
+
+Connect Claude Code or Codex on your machine with your choice of model and effort, or use a compatible model API.
+
+## 03:05 · 10 · 轻量使用，安心积累
+
+无需注册，基础功能不用模型；论文库留在本地，支持中英文界面、深色模式和自动备份。
+
+No sign-up, and the basics need no model. Your library stays local, with two languages, dark mode and automatic backups.
+
+## 03:14 · Paper_Mind
+
+Paper Mind：用标签找回论文，用笔记留住理解，用智能体读懂一个方向。开源，轻量，从下一篇开始。
+
+Paper Mind. Find papers through the ideas you remember, keep your notes, and let agents help you understand a field. Open source and lightweight.

@@ -13,7 +13,7 @@ header{position:absolute;left:60px;top:26px;right:60px;display:flex;align-items:
 body[data-mode=title] #viewer,body[data-mode=outro] #viewer{display:none}body[data-mode=title] #section,body[data-mode=outro] #section{top:220px;left:0;width:100%;text-align:center}body[data-mode=title] #title,body[data-mode=outro] #title{left:0;top:282px;width:100%;font-size:84px;line-height:1.3;text-align:center;letter-spacing:-2px}body[data-mode=title] #kicker,body[data-mode=outro] #kicker{top:524px;left:0;width:100%;max-width:none;text-align:center;font-size:29px}body[data-mode=title] #flow,body[data-mode=outro] #flow{top:641px;left:0;width:100%;justify-content:center}body[data-mode=title] #minor,body[data-mode=outro] #minor{display:none}
 body[data-mode=popup] #title{top:252px;font-size:65px;line-height:1.4;max-width:780px}body[data-mode=popup] #section{top:195px}body[data-mode=popup] #kicker{top:467px;font-size:26px}body[data-mode=popup] #flow{top:609px;gap:10px}body[data-mode=popup] #flow span{font-size:22px;padding:15px}body[data-mode=popup] #viewer{top:114px;left:1090px;width:502px;height:796px}body[data-mode=popup] iframe{width:400px;height:608px;transform:scale(1.25)}body[data-mode=manager] #flow,body[data-mode=manager] #kicker,body[data-mode=manager] #minor{display:none}body[data-mode=manager] #title{font-size:36px;top:140px}
 body[data-mode=outro] #flow{top:618px}body[data-mode=outro] #repo{display:block;top:739px}
-#marker{position:absolute;left:0;top:0;width:8px;height:8px;background:#df00df;z-index:20}
+#marker{position:absolute;left:0;top:0;width:32px;height:32px;background:#df00df;z-index:20}
 
 #viewer{height:671px}iframe{height:565px}
 #captionWrap{bottom:15px;height:169px;gap:7px;left:70px;right:70px}#caption{font-size:30px;line-height:1.3;max-width:1750px}#captionSecondary{font-size:24px;line-height:1.3;max-width:1750px;color:#58766b;text-align:center}#note{font-size:15px;color:#82948a;min-height:19px}#stamp{bottom:6px;font-size:11px}
@@ -57,12 +57,16 @@ body:is([data-mode=memory],[data-mode=recall],[data-mode=outro]) :is(#ring,#curs
 .multi-paper h3{font-size:31px;line-height:1.3;margin:0 0 12px;color:#183e32}.multi-paper p{font-size:19px;color:#6a8175;margin:0 0 20px;line-height:1.5}
 .paper-tag-set{display:flex;flex-wrap:wrap;gap:9px}.paper-tag-set span{background:#e7f5ed;border:1px solid #b5dcca;color:#087b66;border-radius:20px;padding:8px 12px;font-size:19px;font-weight:600}
 .many-to-one{height:300px;width:65px;align-self:center}.many-to-one path{fill:none;stroke:#68a58c;stroke-width:2.5}
+#popover{display:none;position:absolute;top:44px;right:30px;width:500px;height:360px;border:1px solid #c3d3cb;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 26px 60px #17352d40,0 4px 14px #17352d24;z-index:5}
+#popover iframe{width:400px;height:288px;transform:scale(1.25);transform-origin:0 0}
+#popover:before{content:"";position:absolute;top:-1px;right:46px;width:18px;height:3px;background:#0c7d72;border-radius:0 0 3px 3px;z-index:1}
+body[data-popover=on] #popover{display:block}
 </style>
 <body data-mode="title"><header><div class="brand"><img src="/assets/logo.png">Paper_Mind</div><div class="badge" id="badge">功能全景 · 实际界面</div></header>
 <div id="section"></div><h1 id="title"></h1><div id="result"></div><div id="kicker"></div><div id="flow"><span>脑海中的概念</span><b>→</b><span>已有标签</span><b>→</b><span>你的论文</span></div><div id="chips"></div><div id="minor"><strong>轻量收藏 · 简洁管理</strong><br>标签有说明，阅读进度独立管理。<br>按需要添加标签，数量不设上限。</div>
-<div id="viewer"><div id="browserbar"><i></i><i></i><i></i><span id="address">Paper_Mind · 本地论文库</span></div><iframe id="app" src="/popup.html"></iframe></div>
+<div id="viewer"><div id="browserbar"><i></i><i></i><i></i><span id="address">Paper_Mind · 本地论文库</span></div><iframe id="app" src="/popup.html"></iframe><div id="popover"><iframe id="popoverFrame" src="about:blank"></iframe></div></div>
 <div id="memoryStage"></div><div id="recallStage"></div>
-<div id="captionWrap"><div id="caption"></div><div id="captionSecondary"></div><div id="note"></div></div><div id="progress"></div><div id="stamp">PAPER_MIND 1.6.0</div><div id="repo">github.com/ZJU-OmniAI/Paper_Mind</div><div id="coverButton">▶　观看功能介绍</div>
+<div id="captionWrap"><div id="caption"></div><div id="captionSecondary"></div><div id="note"></div></div><div id="progress"></div><div id="stamp">PAPER_MIND</div><div id="repo">github.com/ZJU-OmniAI/Paper_Mind</div><div id="coverButton">▶　观看功能介绍</div>
 <div id="cursor"><svg viewBox="0 0 29 38"><path d="M3 2 L25 23 L15 24 L20 34 L14 37 L9 26 L2 32 Z" fill="#183c33" stroke="white" stroke-width="2"/></svg></div><div id="ring"></div><div id="marker"></div>
 <script>
 const element=(tag,text,className)=>{const el=document.createElement(tag);el.textContent=text;el.className=className||'';return el;};
@@ -110,17 +114,19 @@ window.cue = (scene, index, total, language='zh') => {
   for(const field of ['section','title','kicker'])document.getElementById(field).textContent=scene[field]?.[i]||'';
   document.getElementById('result').textContent='';
   document.getElementById('caption').textContent='';document.getElementById('captionSecondary').textContent='';
-  document.getElementById('note').textContent=en?'Demo library · AI examples are prewritten · No live model calls':'示例论文库 · AI 内容为预置演示 · 未调用在线模型';
-  if(['memory','recall'].includes(scene.mode))document.getElementById('note').textContent=en?'Concept illustration · Match existing tags · Search your own collection':'流程示意 · 匹配已有标签 · 查找自己的收藏';
+  window.sceneNote=scene.note?.[i]||(en?'Demo library · AI examples are prewritten · No live model calls':'示例论文库 · AI 内容为预置演示 · 未调用在线模型');
+  if(['memory','recall'].includes(scene.mode))window.sceneNote=en?'Concept illustration · Match existing tags · Search your own collection':'流程示意 · 匹配已有标签 · 查找自己的收藏';
+  document.getElementById('note').textContent=window.sceneNote;
   document.getElementById('badge').textContent=en?'FEATURE OVERVIEW · REAL INTERFACE':'功能全景 · 实际界面';
-  document.getElementById('address').textContent=en?'Paper_Mind · Local paper library':'Paper_Mind · 本地论文库';
+  window.sceneAddress=scene.address?.[i]||(en?'Paper_Mind · Local paper library':'Paper_Mind · 本地论文库');
+  document.getElementById('address').textContent=window.sceneAddress;document.body.dataset.popover='';
   document.getElementById('chips').replaceChildren(...(scene.chips?.[i]||[]).map(text=>{const el=document.createElement('span');el.textContent=text;return el;}));
   const flow=en?['Remembered ideas','Existing tags','Your papers']:['脑海中的概念','已有标签','你的论文'];
   document.querySelectorAll('#flow span').forEach((el,index)=>el.textContent=flow[index]);
   document.getElementById('progress').style.width=`${index/total*100}%`; document.getElementById('ring').style.opacity=0; document.getElementById('cursor').style.opacity=0;
   for(const id of ['title','viewer'])document.getElementById(id).animate([{opacity:.35,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:320,easing:'ease-out'});
 };
-window.subtitles=(beat,language)=>{document.getElementById('caption').textContent=beat[language];document.getElementById('captionSecondary').textContent=beat[language==='zh'?'en':'zh'];document.body.dataset.visual=beat.visual||'';if(beat.headline)document.getElementById('title').textContent=beat.headline[language==='en'?1:0];document.getElementById('result').textContent=beat.result?.[language==='en'?1:0]||'';if(beat.visual==='save')window.drawJourney(language);};
+window.subtitles=(beat,language)=>{const i=language==='en'?1:0;document.getElementById('note').textContent=beat.note?.[i]||window.sceneNote||'';document.getElementById('address').textContent=beat.address?.[i]||window.sceneAddress||'';document.getElementById('caption').textContent=beat[language];document.getElementById('captionSecondary').textContent=beat[language==='zh'?'en':'zh'];document.body.dataset.visual=beat.visual||'';if(beat.headline)document.getElementById('title').textContent=beat.headline[language==='en'?1:0];document.getElementById('result').textContent=beat.result?.[language==='en'?1:0]||'';if(beat.visual==='save')window.drawJourney(language);};
 window.point=(x,y)=>{const el=document.getElementById('cursor');el.style.opacity=1;el.style.transform=`translate(${x}px,${y}px)`;};
 window.highlight=rect=>{const el=document.getElementById('ring');Object.assign(el.style,{left:rect.x-5+'px',top:rect.y-5+'px',width:rect.width+10+'px',height:rect.height+10+'px',opacity:1});};
 </script></body></html>

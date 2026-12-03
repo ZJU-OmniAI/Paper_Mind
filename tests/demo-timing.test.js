@@ -36,3 +36,20 @@ test('missing or truncated ready footage fails instead of silently desynchronizi
   assert.throws(() => locateShotFrames(Buffer.from(shot.marker), [shot]), /ready frames/);
   assert.throws(() => shotTiming(0, 0, 0), /Invalid/);
 });
+
+test('takes are matched in shot order even when compression shifts a marker toward an earlier one', () => {
+  const shots = [];
+  let next = 0;
+  for (let index = 0; index < 15; index++) { const shot = shotTiming(1, index, next); shots.push(shot); next += shot.frameCount; }
+  const frames = [], idle = [220, 0, 220];
+  const add = (color, count) => { for (let i = 0; i < count; i++) frames.push(...color); };
+  const starts = [];
+  for (const [index, shot] of shots.entries()) {
+    add(idle, 30);
+    starts.push(frames.length / 3);
+    // Shot 14's blue channel drifts by 19, closer to shot 6's marker (same red, blue 30 lower).
+    add(index === 14 ? [shot.marker[0] - 2, shot.marker[1] + 3, shot.marker[2] - 19] : shot.marker, shot.frameCount + 5);
+  }
+  const result = locateShotFrames(Buffer.from(frames), shots);
+  assert.deepEqual(result.map(shot => shot.sourceStartFrame), starts);
+});

@@ -16,12 +16,14 @@ export async function prepareSpeech(story, language, directory) {
   await Promise.all(Array.from({length: 2}, async () => {
     while (cursor < tasks.length) {
       const { scene, beat, index } = tasks[cursor++];
-      const digest = createHash('sha256').update(JSON.stringify({text:beat[language], voice})).digest('hex').slice(0,12);
+      // `say` spells names the way the voice should read them; subtitles keep the written form.
+      const spoken = beat.say?.[language] || beat[language];
+      const digest = createHash('sha256').update(JSON.stringify({text:spoken, voice})).digest('hex').slice(0,12);
       beat.audio = path.join(directory, `${scene.id}-${index}-${digest}.mp3`);
       const cached = await stat(beat.audio).then(s => s.size > 1000).catch(() => false);
       if (!cached) {
         const textFile = beat.audio + '.txt';
-        await writeFile(textFile, beat[language]);
+        await writeFile(textFile, spoken);
         for (let attempt = 0; attempt < 3; attempt++) {
           try {
             await run(process.env.EDGE_TTS_BIN || 'edge-tts', ['--voice', voice.name, `--rate=${voice.rate}`, `--pitch=${voice.pitch}`, '--file', textFile, '--write-media', beat.audio], { timeout: 90000 });

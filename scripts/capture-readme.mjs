@@ -122,10 +122,10 @@ try {
     await expect(page.locator('#paperLibraryList .paper-card')).toHaveCount(1);
     await capture('reading-status', page.locator('#view-papers'));
     await page.locator('[data-view="settings"]').click();
-    await page.locator('[name="provider"][value="codex"]').check();
+    // Settings show the model and effort of the selected local CLI only.
+    await page.locator('[name="provider"][value="claude"]').check();
     await page.locator('#claudeModelSelect').selectOption('sonnet');
     await page.locator('#claudeEffort').selectOption('medium');
-    await page.locator('#codexEffort').selectOption('high');
     await capture('local-models', page.locator('#view-settings'));
 
     // Additional feature views use the same collection after the walkthrough.
