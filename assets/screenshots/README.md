@@ -33,11 +33,12 @@ Newer features, captured by the [video script](../../scripts/make-demo.mjs) duri
 
 - `highlights-{zh,en}.png`: the actual highlighter on a synthetic paper page: four colors, three notes in the margins and the page's notes tab.
 - `notes-page-{zh,en}.png`: the Notes page with one folded card per article (web page, unsaved blog post, alphaXiv note, PDF and commentary clip). The PDF, alphaXiv and blog highlights are sample records.
+- `ai-search-{zh,en}.png`: AI paper search for a described memory, with the first candidate's reason.
 - `topic-analysis-{zh,en}.png`: the design-space chart of a topic analysis for the Evaluation tag.
 - `design-matrix-{zh,en}.png`: the design matrix and similarity heatmap of the same analysis.
 - `deep-exploration-{zh,en}.png`: a fusion map of the Agent optimization and Retrieval-augmented generation tags.
 
-The topic analysis and fusion come from the application's own pipeline answered with [prewritten example replies](../../scripts/demo/ai.mjs) from a demo endpoint; every quoted excerpt is taken from the saved demo text. They are not live model output. These images show the browser view of the recording stage (address bar included) without the pointer and focus ring.
+The AI search, topic analysis and fusion come from the application's own pipeline answered with [prewritten example replies](../../scripts/demo/ai.mjs) from a demo endpoint; every quoted excerpt is taken from the saved demo text. They are not live model output. These images show the browser view of the recording stage (address bar included) without the pointer and focus ring.
 
 ## Reproduce
 

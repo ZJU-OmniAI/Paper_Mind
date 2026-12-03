@@ -4,9 +4,9 @@
 
 <h1>Paper_Mind</h1>
 
-<h3>Find your papers through the concepts you remember.</h3>
+<h3>Highlight any page · Save by tags · Review by tags · AI search</h3>
 
-<p>A lightweight paper manager built around tags and personal memories: save papers with local storage, find them again by narrowing clues, highlight while you read, and let an optional model compare a research direction or fuse ideas across tags.</p>
+<p>A lightweight Chrome extension for papers and web pages: highlight and annotate any page, save pages and papers with tags, find what you read through the concepts you remember, and let a model search and analyze a whole research direction.</p>
 
 [![Version](https://img.shields.io/badge/version-1.7.0-0c7d72.svg)](CHANGELOG.md)
 [![Chrome Extension](https://img.shields.io/badge/Chrome-Manifest_V3-4285F4.svg)](extension/manifest.json)
@@ -14,39 +14,30 @@
 
 **English** · [简体中文](README_zh.md)
 
-[Features](#features) · [Quick start](#quick-start) · [Workflow](#workflow) · [Model setup](#model-setup) · [Documentation](#documentation) · [Contributing](#development)
+[Core features](#core-features) · [Quick start](#quick-start) · [Guide](#guide) · [Model setup](#model-setup) · [Documentation](#documentation) · [Contributing](#development)
 
 </div>
 
-After reading a paper, its title and method can fade from memory. What remains might be **“something about agent optimization,” “perhaps the OPD algorithm,” or “maybe a paper from team XXX.”**
-
-Paper_Mind captures different aspects of a paper with several tags, alongside one sentence in your own words. When you return, follow the clues you still remember: **rough concept → existing tags → narrower results → your paper**. From there you can keep reading with highlights and notes, compare the papers in one research direction, and fuse principles from different directions into new ideas.
+After reading a paper, its title and method can fade from memory. What remains might be **“something about agent optimization,” “perhaps the OPD algorithm,” or “maybe a paper from team XXX.”** Paper_Mind lets you leave clues while you read: highlights and notes stay on the page, several tags and a sentence in your own words stay in your library. Later, start from whatever you still remember and find the paper again.
 
 ## Demo
 
-English narration · **3:22** · Chinese and English subtitles. The tour follows one paper from saving to finding it again, then highlights it, compares the papers in its research direction and fuses ideas across tags.
+English narration · **3:28** · Chinese and English subtitles. The tour follows the four core features in order: highlight a paper page, save it with tags, find it again from a remembered concept, then search and analyze with AI.
 
-https://github.com/user-attachments/assets/00b3ad5a-38e8-494b-b1c4-7bd774dad684
+https://github.com/user-attachments/assets/89e27178-bfa1-4c76-9fcc-23c7dd8f1f74
 
 [Download video](assets/videos/paper-mind-intro-en.mp4) · [Subtitles](assets/videos/paper-mind-intro-en.srt) · [Transcript with chapters](assets/videos/transcript.en.md)
 
-## Features
+## Core features
 
-| Feature | What you can do |
-| --- | --- |
-| **Paper capture and web clipping** | Save papers, blog posts and commentary with titles, abstracts, sources, authors, years and venues. Missing details are filled in from arXiv, OpenReview, DOI or conference identifiers, also for PDFs open in a reader. Keep several supporting materials with one paper. |
-| **Recall through concepts** | Search existing tag names, aliases and descriptions. Use optional AI matching when your memory is vague. |
-| **Progressive filtering** | Select a tag, see suggestions with exact remaining counts, then combine tags, reading status and ratings to narrow the results. |
-| **Personal memory** | Write a one-line memory while saving. See it alongside matching excerpts in search results to recognize the right paper. |
-| **Highlights and notes** | Highlight web pages, WeChat articles and PDFs (in the LLM_in_PDF reader) in five colors and add notes, shown on click or in the margins like comments. It stays off until you turn it on for a page. The **Notes** page gathers every highlight by article, and your private alphaXiv notes can be synced in (read-only). |
-| **Meaningful tags** | Give each paper several tags, with no count limit. Reuse names and aliases, review merges, and generate AI descriptions from your tags and linked papers. |
-| **Topic analysis within each tag** | Compare the design thinking of papers under one tag: a design-space chart, design matrix, design spectra and similarity heatmap show who is alike and where they diverge. Tick a few papers to compare them directly. Runs when you click. |
-| **Deep exploration** | Choose 2–4 tags: their design principles are distilled and fused into testable ideas, with a fusion map showing which principles each idea borrows. Ask follow-up questions with source excerpts, or refine an idea through 1–3 automatic research rounds. |
-| **Reading and discovery** | Track To read, Reading, Read and Revisit separately. Explore papers with shared tags and the tag–paper map, with optional AI abstract translation and content recommendations. |
-| **Research topic packs** | Save inclusion and exclusion rules for a research direction. Newly saved papers appear when they match. |
-| **Local data management** | Use English or Chinese, light or dark mode, JSON import/export and scheduled backups. Basic capture and search require no account. |
+| | Feature | What you can do |
+| :---: | --- | --- |
+| **1** | **[Highlights and notes on any web page](#1-highlights-and-notes-on-any-web-page)** | Highlight web pages, WeChat articles and PDFs in five colors and add notes that can sit in the margins like comments; they are still there when you come back. Pages you have not saved can be highlighted too. The Notes page gathers every highlight by article, and your private alphaXiv notes can be synced in. |
+| **2** | **[Save pages and papers with tags](#2-save-pages-and-papers-with-tags)** | Save papers, blog posts and WeChat articles in one click. Authors, year and venue are read from the page or filled in from arXiv / OpenReview / DOI identifiers; article text is clipped to Markdown with images kept locally. Give each item several tags and one sentence in your own words. |
+| **3** | **[Review papers by tags](#3-review-papers-by-tags)** | Start from a concept you remember, follow existing tags and narrow the results with exact counts until you recognize your own sentence. Revisit a direction with the tag–paper map, related papers, reading status and topic packs. |
+| **4** | **[AI search and analysis](#4-ai-search-and-analysis)** | Describe a vague memory and let a model match existing tags or find papers. Topic analysis compares the design thinking of the papers under one tag; Deep exploration fuses the principles of 2–4 tags into testable ideas. |
 
-**Core workflows work without a model.** Optional AI supports concept matching, tag descriptions, topic analysis, semantic search, translation, content recommendations, tag-merge suggestions and Deep exploration.
+**The first three need no model and no account.** The fourth uses a local Claude Code / Codex or any Chat Completions-compatible API (see [Model setup](#model-setup)). Paper_Mind also offers English and Chinese, dark mode, local storage, JSON import/export and scheduled backups.
 
 ## Quick start
 
@@ -72,17 +63,38 @@ Open a paper → click Paper_Mind → check its details → choose tags → add 
 
 To update an existing installation, update the local project files, click **Reload** for Paper_Mind in `chrome://extensions`, and reopen the manager. Refresh pages that were already open so they get the highlighter. Restart the bridge too if you use a local CLI backend.
 
-## Workflow
+## Guide
 
-### Save clues you can return to
+> Videos and screenshots use the actual interface with an isolated sample library. Paper details, notes and AI output are demonstration content. The [feature reference](docs/features.zh-CN.md) (Chinese) covers every option.
 
-1. **Check the paper's details.** Review its title, abstract, authors, year and venue. Fill gaps manually or look up missing details for an existing record.
-2. **Describe it with several tags.** A research direction, method and team can each be a tag. Reuse existing names and read their descriptions.
-3. **Write one sentence in your own words.** For example: “Check tool evidence before an agent answers questions about a paper.” Set the reading status to Reading separately.
+### 1. Highlights and notes on any web page
 
-**One paper can have many tags; one tag can link to many papers.** Tags describe the content, while a separate field tracks reading progress. You can also save without tags and organize the paper later from Unsorted.
+<p align="center"><img src="assets/screenshots/highlights-en.png" width="49%" alt="Highlights in four colors on a paper page, with notes beside the text like margin comments"> <img src="assets/screenshots/notes-page-en.png" width="49%" alt="The Notes page with one folded card per article from web pages, PDFs and alphaXiv"></p>
 
-### Find it again, one clue at a time
+1. **Turn it on for a page.** On a web page, a WeChat article or a PDF open in the LLM_in_PDF reader, click the Paper_Mind icon and switch on **🖍 Highlights & notes**. Pages you have not turned on stay untouched; pages that already have highlights turn on by themselves. Settings can turn it on for every page instead.
+2. **Select text.** A small Paper_Mind icon appears; hover it to pick one of five colors: **Key point, Method, Results, Doubt, Idea** (rename them in Settings), add a note, or copy the quote with its source.
+3. **Read your notes in context.** Notes open when you click a highlight, or sit **in the margins** beside their sentences. Highlights come back when you reopen the page, found again by their text and surrounding words even after small edits; any that cannot be placed are listed under “Not found on page”.
+4. **Review them on the Notes page.** One folded card per article (a saved paper with all its materials, or an unsaved page), with color, source and tag filters, search, sorting, Markdown export and deleting an article's notes after a confirmation.
+
+- **Shortcuts:** `Option/Alt+Shift+H` highlights the selection, `Option/Alt+Shift+N` opens the page's notes and `Option/Alt+Shift+M` switches margin notes on or off; the context menu offers **Highlight** and **Highlight with note**.
+- **With your library:** pages you have not saved can be highlighted too, and saving attaches their highlights to the new paper. Paper details list every highlight by material, you can keep highlighting inside clipped text, and library search also matches highlights and notes.
+- **alphaXiv and PDFs:** **Sync alphaXiv notes** reads your private alphaXiv notes through the alphaXiv sign-in already in your browser, changes nothing there, and attaches them to the saved paper with the same arXiv ID. PDF highlighting needs the matching LLM_in_PDF update from LLM_in_Work.
+
+### 2. Save pages and papers with tags
+
+<p align="center"><img src="assets/screenshots/step-03-ready-to-save-en.png" width="320" alt="Capture popup with paper details, two tags, a one-line memory and the reading status"></p>
+
+Open a paper or any page → click Paper_Mind → check its details → choose tags → add a memory sentence → **Save to library**.
+
+1. **Check the paper's details.** Title, abstract, authors, year and venue are read from the page. Where the page cannot be read, such as a PDF reader, they are filled in from the arXiv ID, OpenReview ID, conference PDF or DOI in the address, and the paper's own address is saved as its source. **Fill paper details** in the library toolbar completes earlier saves.
+2. **Describe it with several tags.** A research direction, method and team can each be a tag. Suggestions match existing names, aliases and descriptions, so you reuse tags instead of duplicating them; there is no count limit.
+3. **Write one sentence in your own words.** For example: “Check tool evidence before an agent answers questions about a paper.” Reading progress (To read, Reading, Read, Revisit) is a separate field, not a tag.
+
+- **Web clipping:** WeChat articles, blogs, Zhihu answers and any other page can be saved whole; the text becomes Markdown and images are downloaded to a local folder, so the clip survives if the original disappears.
+- **One paper, several materials:** a paper and its commentary are matched by arXiv ID, DOI or title and, after you confirm, kept as one entry; each material keeps its own title, source and images.
+- **One paper can have many tags; one tag can link to many papers.** You can also save without tags and organize the paper later from Unsorted.
+
+### 3. Review papers by tags
 
 | Step | Action | Result |
 | --- | --- | --- |
@@ -93,24 +105,25 @@ To update an existing installation, update the local project files, click **Relo
 
 ![Narrowing suggestions with exact counts and personal memory sentences in the results](assets/screenshots/refine-results-en.png)
 
-`Cmd / Ctrl K` focuses search. Full-text search supports space-separated keywords and quoted phrases, and also matches your highlights and notes. Searching never creates new tags.
+- **Full-text search:** `Cmd / Ctrl K` focuses search. Space-separated keywords and quoted phrases match titles, abstracts, notes, clipped text and highlights. Searching never creates new tags.
+- **Keep following the clues:** the tag–paper map shows both one tag linking many papers and one paper carrying several tags; paper details list related papers with shared tags; reading status and ratings combine with tag filters.
+- **Topic packs:** save inclusion and exclusion tags for a research direction; newly saved papers appear when they match.
 
-**[Follow the screenshot walkthrough →](docs/walkthrough.en.md)** Eight steps take the same paper from capture to rediscovery. The [detailed feature guide](docs/features.zh-CN.md) covers highlights, clipping, tags, topic analysis and Deep exploration in Chinese.
+**[Follow the screenshot walkthrough →](docs/walkthrough.en.md)** Eight steps take the same paper from capture to rediscovery.
 
-> Videos and screenshots use the actual interface with an isolated sample library. Paper details, notes and AI output are demonstration content.
+### 4. AI search and analysis
 
-### Highlight as you read
+After you configure a model (see [Model setup](#model-setup)), these features run when you click them.
 
-<p align="center"><img src="assets/screenshots/highlights-en.png" width="49%" alt="Highlights in four colors on a paper page, with notes beside the text like margin comments"> <img src="assets/screenshots/notes-page-en.png" width="49%" alt="The Notes page with one folded card per article from web pages, PDFs and alphaXiv"></p>
+#### AI search
 
-1. **Turn it on for a page.** On a web page, a WeChat article or a PDF open in the LLM_in_PDF reader, click the Paper_Mind icon and switch on **🖍 Highlights & notes**. Pages you have not turned on stay untouched; pages that already have highlights turn on by themselves. Settings can turn it on for every page instead.
-2. **Select text.** A small Paper_Mind icon appears; hover it to pick one of five colors: **Key point, Method, Results, Doubt, Idea** (rename them in Settings), add a note, or copy the quote with its source.
-3. **Read your notes in context.** Notes open when you click a highlight, or sit **in the margins** beside their sentences. Highlights come back when you reopen the page, found again by their text and surrounding words even after small edits; any that cannot be placed are listed under “Not found on page”.
-4. **Save the page whenever you like.** Pages you have not saved can be highlighted too; saving attaches their highlights to the new paper. Paper details list every highlight by material, and you can keep highlighting inside clipped text.
+- **Match existing tags with AI:** when you only remember a vague description, such as “answers backed by evidence, fewer hallucinations,” choose **Match existing tags with AI** under **What do you remember?**. The model uses tag descriptions and linked papers to return up to six existing tags with reasons; searching never creates tags.
+- **AI paper search:** type what you are looking for in the library search box and choose **AI paper search**. The model reads each paper's title, abstract, memory sentence and notes, and returns candidates with reasons.
+- **Read faster:** translate abstracts into Chinese in one click, get tag descriptions written from your tags and linked papers, and receive related-paper recommendations for new saves in the background.
 
-Shortcuts: `Option/Alt+Shift+H` highlights the selection, `Option/Alt+Shift+N` opens the page's notes and `Option/Alt+Shift+M` switches margin notes on or off; the context menu offers **Highlight** and **Highlight with note**. The **Notes** page shows one folded card per article (a saved paper with all its materials, or an unsaved page) with color, source and tag filters, search, sorting, Markdown export and deleting an article's notes after a confirmation. **Sync alphaXiv notes** reads your private alphaXiv notes through the alphaXiv sign-in already in your browser, changes nothing there, and attaches them to the saved paper with the same arXiv ID. PDF highlighting needs the matching LLM_in_PDF update from LLM_in_Work.
+![AI paper search: a described memory returns candidate papers with reasons](assets/screenshots/ai-search-en.png)
 
-### Understand a research direction through its papers
+#### Topic analysis: compare the papers under one tag
 
 Open **Tags → a tag → Topic analysis** and click **Generate topic analysis**. At least two papers need saved material.
 
@@ -124,7 +137,7 @@ Open **Tags → a tag → Topic analysis** and click **Generate topic analysis**
 
 Results stay local and travel with JSON backups. Inspirations are hypotheses with proposed tests, not verified discoveries. Tag descriptions and topic analyses are currently written in Chinese whatever the interface language; Deep exploration follows the interface language.
 
-### Fuse design principles across tags for new ideas
+#### Deep exploration: fuse principles across tags for new ideas
 
 ![Fusion map: design principles of two tags on the sides, the ideas that borrow them in the middle](assets/screenshots/deep-exploration-en.png)
 

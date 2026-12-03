@@ -133,7 +133,20 @@ function fusionReply(input, language) {
   };
 }
 
+function paperSearchReply(input, language) {
+  const ids = {};
+  for (const paper of input.paperCatalog || []) { const key = keyOf(paper.title); if (key) ids[key] = paper.id; }
+  if (!ids.reading || !ids.conflict || !ids.grounded) return null;
+  const zh = language === 'zh', t = (cn, en) => zh ? cn : en;
+  return { matches: [
+    { paperId: ids.reading, confidence: 0.93, reason: t('记忆句写着“先验证工具返回的证据，再回答”，正是在回答前核对证据来源。', 'Its memory sentence says to verify tool evidence before answering, which is exactly checking sources first.') },
+    { paperId: ids.conflict, confidence: 0.81, reason: t('研究证据相互冲突时如何作答，笔记强调先标出分歧再回答。', 'It studies answering when evidence conflicts; the note says to flag disagreement before answering.') },
+    { paperId: ids.grounded, confidence: 0.74, reason: t('把检索质量与回答可信度分开评估，可以判断证据是否支撑回答。', 'It scores retrieval separately from answer reliability, showing whether evidence supports the answer.') }
+  ] };
+}
+
 export function demoModelReply(input, language) {
+  if (input?.task === 'search_relevant_papers') return paperSearchReply(input, language);
   if (input?.task === 'profile_saved_paper_method') return profileReply(input.paper || {}, language);
   if (input?.task === 'synthesize_tag_method_analysis') return synthesisReply(input, language);
   if (input?.task === 'generate_cross_tag_ideas') return fusionReply(input, language);

@@ -115,19 +115,9 @@ try {
     await expect(app.locator('#titleInput')).toHaveValue('Reading Papers with Evidence-Aware Agents');
     // Earlier sample highlights exist before this session starts.
     await app.locator('body').evaluate(async(_body,rows)=>{const S=await import('/storage.js');await S.handleApi('/api/state');for(const row of rows)await S.createAnnotation(row);},sampleAnnotations(language));
-    // Prepare real UI states before their narrated shots; navigation is cut out.
-    await page.evaluate(()=>document.body.dataset.mode='popup');
+    // Real UI states are prepared before each narrated shot; navigation is cut out.
     const memory = en ? 'Verify tool evidence before an agent answers questions about a paper.' : '先验证工具返回的证据，再让智能体回答论文问题。';
-    await app.locator('#captureMemory').fill(memory);
     const note=en?'Reading group: verify tool evidence, compare sources, and check whether the conclusion can be traced back.':'组会讨论：验证工具返回的证据，比较来源，并检查结论是否可追溯。';
-    await app.locator('#conversationInput').fill(`${await app.locator('#conversationInput').inputValue()}\n\n${note}`);
-    await app.locator('#captureReadingStatus').selectOption('reading');
-    await app.locator('#valueScoreInput').fill('4.5');
-    for(const alias of ['agent','evaluation']) {
-      await app.locator('#tagInput').fill(alias);
-      await app.locator('#tagSuggestions .tag-suggestion:not(.create)').click();
-    }
-    await app.locator('body').evaluate(()=>window.scrollTo(0,0));
     await page.evaluate(({scene,language,total})=>window.cue(scene,0,total,language),{scene:scenes[0],language,total:scenes.length});
     await page.evaluate(()=>document.fonts.ready);
     await pause(400);
@@ -208,8 +198,22 @@ try {
     const analysisStep = () => app.locator('body').evaluate(async()=>{const {handleApi}=await import('/storage.js');await handleApi('/api/paper-analyses/update-next',{method:'POST'});const {analysis}=await handleApi('/api/tags/eval/paper-analysis');window.__pmEmit({type:'paper-analyses-updated'});return {status:analysis.status,error:analysis.error||''};});
     const actions = {
       intro:[async()=>{},async()=>{}],
-      recall:[async()=>{},async()=>{}],
+      recall:[async()=>{}],
+      overview:[async()=>{}],
       capture:[async()=>{
+        // The page highlighted in part 1 is saved now; the popup counts its highlights.
+        await loadApp(origin+'/popup.html');
+        await expect(app.locator('#titleInput')).toHaveValue('Reading Papers with Evidence-Aware Agents');
+        await expect(app.locator('#annotationNote')).toContainText('4');
+        await app.locator('#captureMemory').fill(memory);
+        await app.locator('#conversationInput').fill(`${await app.locator('#conversationInput').inputValue()}\n\n${note}`);
+        await app.locator('#captureReadingStatus').selectOption('reading');
+        await app.locator('#valueScoreInput').fill('4.5');
+        for(const alias of ['agent','evaluation']) {
+          await app.locator('#tagInput').fill(alias);
+          await app.locator('#tagSuggestions .tag-suggestion:not(.create)').click();
+        }
+        await app.locator('body').evaluate(()=>window.scrollTo(0,0));
         await expect(app.locator('#captureBibliography [data-bib-field="authors"]')).toHaveValue('Alex Chen; Morgan Lee');
         await expect(app.locator('#captureBibliography [data-bib-field="year"]')).toHaveValue('2026');
         await focus(app.locator('#captureBibliography'));
@@ -217,16 +221,9 @@ try {
         await expect(app.locator('#tagBox .chip')).toHaveCount(2);
         await focus(app.locator('#tagBox'));
       },async()=>{
-        await focus(app.locator('#captureMemory'));
+        await ring([app.locator('#captureMemory'),app.locator('#annotationNote')]);
       }],
       search:[async()=>{
-        await click(app.locator('#saveButton'));
-        await expect(app.locator('#message')).toHaveClass(/success/);
-        const saved=await app.locator('body').evaluate(async()=>{const {handleApi}=await import('/storage.js');return(await handleApi('/api/state')).papers.find(p=>p.title==='Reading Papers with Evidence-Aware Agents');});
-        expect(saved.memory).toBe(memory);expect(saved.valueScore).toBe(4.5);expect(saved.readingStatus).toBe('reading');expect(saved.tagIds.slice().sort()).toEqual(['agent','eval']);
-        expect(saved.authors).toEqual(['Alex Chen','Morgan Lee']);expect(saved.year).toBe('2026');expect(saved.venue).toContain(en?'Workshop':'研讨会');savedId=saved.id;
-        expect(saved.sourceUrl).toBe(origin+ARTICLE_PATH);
-        await click(app.locator('#openManagerButton'));await expect(app.locator('#paperCount')).toHaveText('9');
         await library();await app.locator('#conceptQuery').fill(en?'agent optimization':'智能体优化');
         await expect(app.locator('#conceptResults [data-concept-tag-id]')).toHaveCount(1);await focus(app.locator('.concept-search'));
       },async()=>{
@@ -287,7 +284,7 @@ try {
         await ring(hl('.pm-margin .pm-mcard').first(),{scroll:false,point:{x:-0.1,y:0.55}});
       },async()=>{
         await loadApp(origin+'/manager.html');
-        await expect(app.locator('#paperCount')).toHaveText('9');
+        await expect(app.locator('#paperCount')).toHaveText('8');
         await click(app.locator('[data-view="notes"]'));
         const group=app.locator('#notesList .annot-paper-group').filter({hasText:'Reading Papers with Evidence-Aware Agents'});
         await expect(group).toHaveCount(1);
@@ -302,18 +299,22 @@ try {
         await ring(app.locator('#notesList'),{scroll:false});
       }],
       organize:[async()=>{
+        await click(app.locator('#saveButton'));
+        await expect(app.locator('#message')).toHaveClass(/success/);
+        const saved=await app.locator('body').evaluate(async()=>{const {handleApi}=await import('/storage.js');return(await handleApi('/api/state')).papers.find(p=>p.title==='Reading Papers with Evidence-Aware Agents');});
+        expect(saved.memory).toBe(memory);expect(saved.valueScore).toBe(4.5);expect(saved.readingStatus).toBe('reading');expect(saved.tagIds.slice().sort()).toEqual(['agent','eval']);
+        expect(saved.authors).toEqual(['Alex Chen','Morgan Lee']);expect(saved.year).toBe('2026');expect(saved.venue).toContain(en?'Workshop':'研讨会');savedId=saved.id;
+        expect(saved.sourceUrl).toBe(origin+ARTICLE_PATH);
+        // The highlights made before saving now belong to the new paper.
+        const attached=await app.locator('body').evaluate(async(_body,id)=>{const {handleApi}=await import('/storage.js');return(await handleApi(`/api/annotations?paperId=${encodeURIComponent(id)}`)).annotations.length;},savedId);
+        expect(attached).toBe(highlights.length);
+        await click(app.locator('#openManagerButton'));await expect(app.locator('#paperCount')).toHaveText('9');
         await openPaper('paper-0');
         await expect(app.locator('#paperDetailClips .clip-section')).toHaveCount(2);
         await expect(app.locator('#paperDetailAnnotations')).toContainText(en?'Highlights':'高亮');
         await ring([app.locator('#paperDetailClips'),app.locator('#paperDetailAnnotations')]);
       }],
       discovery:[async()=>{
-        await openPaper('paper-1');
-        await expect(app.locator('#abstractLangToggle')).toBeVisible();
-        await click(app.locator('#abstractLangToggle [data-abstract-lang="zh"]'));
-        await expect(app.locator('#paperDetailAbstract')).toContainText('示例译文');
-        await focus(app.locator('#paperDetailAbstract').locator('..'));
-      },async()=>{
         await library();await click(app.locator('[data-paper-library-mode="map"]'));await focus(app.locator('#paperMapShell'));
         await expect(app.locator('#paperMapTags [data-map-tag-id]').first()).toBeVisible();
         await click(app.locator('#paperMapTags [data-map-tag-id="agent"]'));
@@ -324,11 +325,23 @@ try {
         await click(app.locator('[data-view="topics"]'));
         await click(app.locator('[data-open-topic-pack-id="pack-rag"]'));await focus(app.locator('#topicPaperList'));await expect(app.locator('#topicPaperList .paper-card')).toHaveCount(2);
       }],
+      aisearch:[async()=>{
+        await library();
+        await app.locator('#paperLibraryFilter').fill(en?'methods that check evidence before answering':'回答问题之前，先核对证据来源的方法');
+        await click(app.locator('#paperLibraryLlmSearchButton'));
+        await expect(app.locator('#paperLibraryListMode')).toContainText(en?'Its memory sentence says':'记忆句写着');
+        await expect(app.locator('#paperLibraryList .paper-card')).toHaveCount(3);
+        await toastGone();
+        // Keep the query in view and bring the first candidate's reason up from the bottom edge.
+        const reason=app.locator('#paperLibraryList .llm-search-reason').first();
+        await app.locator('#paperLibraryListMode').evaluate(el=>el.scrollIntoView({block:'start'}));
+        await reason.evaluate(el=>{const r=el.getBoundingClientRect(),input=document.getElementById('paperLibraryFilter').getBoundingClientRect();const gap=r.bottom-(innerHeight-12);if(gap>0)window.scrollBy(0,Math.min(gap,input.top-6));});
+        await wait(300);
+        await capture('ai-search');
+        await ring([app.locator('#paperLibraryFilter'),reason],{scroll:false,point:reason});
+      }],
       analysis:[async()=>{
-        await click(app.locator('[data-view="tags"]'));await click(app.locator('#tagTree [data-tag-id="agent"]'));
-        await expect(app.locator('#tagDetail')).toContainText(en?'Improving agent planning':'关注智能体的规划');
-        await focus(app.locator('#tagDetail .tag-description-block'));
-      },async()=>{
+        await click(app.locator('[data-view="tags"]'));
         await click(app.locator('#tagTree [data-tag-id="eval"]'));
         await expect(app.locator('#tagPaperAnalysis')).toBeVisible();
         await click(app.locator('[data-analysis-generate]'));
@@ -410,8 +423,8 @@ try {
           const box=el.getBoundingClientRect();return box.bottom<=innerHeight && Array.from(el.children).every(c=>{const r=c.getBoundingClientRect();return r.left>=20&&r.right<=innerWidth-20&&r.top>=box.top&&r.bottom<=box.bottom;});
         });
         expect(fits,'Bilingual subtitles fit inside the frame').toBe(true);
-        if(['memory','recall'].includes(scene.mode)) {
-          const visualFits=await page.locator(scene.mode==='memory'?'#memoryStage':'#recallStage').evaluate(el=>[el,...el.querySelectorAll('*')].every(c=>{const r=c.getBoundingClientRect();return r.left>=30&&r.right<=innerWidth-30&&r.bottom<=885;}));
+        if(['memory','recall','pillars'].includes(scene.mode)) {
+          const visualFits=await page.locator({memory:'#memoryStage',recall:'#recallStage',pillars:'#pillarStage'}[scene.mode]).evaluate(el=>[el,...el.querySelectorAll('*')].every(c=>{const r=c.getBoundingClientRect();return r.left>=30&&r.right<=innerWidth-30&&r.bottom<=885;}));
           expect(visualFits,'Opening illustration fits above the bilingual subtitles').toBe(true);
         }
         await page.screenshot({path:path.join(qa,`${String(i).padStart(2,'0')}-${scene.id}-${j}.png`)});
@@ -430,7 +443,7 @@ try {
     const raw=checkOnly?null:await page.video().path();
     await context.close();
     if(errors.length)throw new Error(errors.join('\n'));
-    const expectedCalls=['profile_saved_paper_method','synthesize_tag_method_analysis','generate_cross_tag_ideas'];
+    const expectedCalls=['search_relevant_papers','profile_saved_paper_method','synthesize_tag_method_analysis','generate_cross_tag_ideas'];
     if(modelCalls.some(task=>!expectedCalls.includes(task)))throw new Error(`Unexpected model requests: ${modelCalls.join(', ')}`);
     console.log(`${language}: model requests answered with prewritten examples: ${modelCalls.join(', ')}`);
     if(checkOnly){console.log(`${language}: all feature views and bilingual subtitles verified.`);continue;}
@@ -479,15 +492,15 @@ async function makePoster(language,duration) {
   await isolate(context,language);
   const page=await context.newPage();await page.goto(origin+'/__demo');
   await page.evaluate(({scene,language,duration,version})=>{
-    const en=language==='en';window.cue(scene,0,1,language);document.body.dataset.visual='papers';
+    const en=language==='en';window.cue(scene,0,1,language);
     document.getElementById('stamp').textContent=`PAPER_MIND ${version}`;
-    document.getElementById('section').textContent=en?'ENGLISH NARRATION · 中文 / EN SUBTITLES':'中文配音 · 中文 / EN 双语字幕';
-    document.getElementById('coverButton').textContent=en?'▶  See how it works':'▶　看看如何找回';
+    document.getElementById('section').textContent=en?'FEATURE TOUR · FOUR PARTS':'功能全景 · 四块功能';
+    document.getElementById('coverButton').textContent=en?'▶  Watch the tour':'▶　观看功能介绍';
     document.getElementById('coverButton').style.display='block';document.getElementById('coverButton').style.left='50%';document.getElementById('coverButton').style.transform='translateX(-50%)';
     document.getElementById('marker').style.display='none';
-    window.subtitles({zh:'多个标签描述一篇论文 · 组合线索找回它',en:'Several tags describe one paper · Combine clues to find it again'},language);
-    document.getElementById('note').textContent=`${Math.floor(duration/60)}:${String(Math.round(duration%60)).padStart(2,'0')} · 1080p · ${en?'Save · Find · Highlight · Analyze · Fuse':'收藏 · 找回 · 划线 · 分析 · 融合'}`;
-  },{scene:story.find(s=>s.id==='recall'),language,duration,version});
+    window.subtitles({zh:'任意网页划线笔记 · 按标签收藏 · 按标签回顾 · 智能化检索',en:'Highlight any page · Save by tags · Review by tags · AI search'},language);
+    document.getElementById('note').textContent=`${Math.floor(duration/60)}:${String(Math.round(duration%60)).padStart(2,'0')} · 1080p · ${en?'English narration with Chinese and English subtitles':'中文配音 · 中英双语字幕'}`;
+  },{scene:story.find(s=>s.id==='overview'),language,duration,version});
   await page.evaluate(()=>document.fonts.ready);
   await pause(350);
   const file=path.join(output,`paper-mind-intro-poster-${language}.png`);
@@ -503,8 +516,12 @@ async function exportText({language,voice,duration,timeline}) {
   const srt=timeline.map((b,i)=>`${i+1}\n${timestamp(b.speechStart)} --> ${timestamp(b.speechStart+b.duration)}\n${b[language]}\n${b[other]}\n`).join('\n');
   await writeFile(path.join(output,`paper-mind-intro-${language}.srt`),srt);
   const title=language==='zh'?'功能全景 · 中文配音 / 中英双语字幕':'Feature overview · English narration / bilingual subtitles';
-  const sections=[];
-  for(const scene of story){const beats=timeline.filter(b=>b.scene===scene.id);sections.push(`## ${chapterTime(beats[0].start)} · ${scene.section[language==='zh'?0:1]}\n\n${beats.map(b=>`${b[language]}\n\n${b[other]}`).join('\n\n')}\n`);}
+  const chapters=[];
+  for(const scene of story){
+    const label=scene.section[language==='zh'?0:1],beats=timeline.filter(b=>b.scene===scene.id),last=chapters.at(-1);
+    if(last&&last.label===label)last.beats.push(...beats);else chapters.push({label,beats:[...beats]});
+  }
+  const sections=chapters.map(chapter=>`## ${chapterTime(chapter.beats[0].start)} · ${chapter.label}\n\n${chapter.beats.map(b=>`${b[language]}\n\n${b[other]}`).join('\n\n')}\n`);
   await writeFile(path.join(output,language==='zh'?'transcript.zh-CN.md':'transcript.en.md'),`# ${title}\n\n${sections.join('\n')}`);
   await writeFile(path.join(output,`production-${language}.json`),JSON.stringify({language,voice,duration:Math.round(duration*100)/100,resolution:'1920x1080',subtitles:['zh','en'],sync:'ready-frame-cuts',frameRate:FRAME_RATE,scenes:story.map(s=>({id:s.id,start:timeline.find(b=>b.scene===s.id).start})),shots:timeline.map(b=>({scene:b.scene,beat:b.beatIndex,start:b.start,end:b.end,speechStart:b.speechStart,speechEnd:b.speechStart+b.duration,sourceStartFrame:b.sourceStartFrame,frames:b.frameCount}))},null,2)+'\n');
   console.log(`${language}: complete, ${duration.toFixed(1)} seconds.`);

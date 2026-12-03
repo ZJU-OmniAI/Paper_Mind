@@ -91,7 +91,10 @@ export async function installDemo(context, language, origin, { overview = false 
 
     // The page script of a demo article plays the content script's role.
     const contentPage = /^\/(research|commentary|blog)\//.test(location.pathname);
-    if (contentPage) { try { window.top.__pmContentListeners = []; } catch {} }
+    if (contentPage) {
+      try { window.top.__pmContentListeners = []; } catch {}
+      window.addEventListener('pagehide', () => { try { window.top.__pmContentListeners = []; } catch {} });
+    }
     const messageListeners = [];
     // Mirrors background.js handleAnnotationMessage for the web surface.
     async function annotationMessage(message) {
