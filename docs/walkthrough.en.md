@@ -10,7 +10,7 @@ New here? [Load the extension](../README.md#quick-start) first. Saving and tag f
 
 ## 01 · Open a paper and click Paper_Mind in the toolbar
 
-The extension attempts to bring the page's **title, abstract, authors, year, venue, source link and selected text** into the capture popup. Check the extracted content and edit or complete any missing fields. The **🖍 Highlights & notes** switch at the top turns on highlighting for this page (see [Highlights and notes on any web page](../README.md#1-highlights-and-notes-on-any-web-page)); you can leave it off while saving.
+The extension attempts to bring the page's **title, abstract, authors, year, venue, source link and selected text** into the capture popup. Check the extracted content and edit or complete any missing fields. The **🖍 Highlights & notes** switch at the top turns on highlighting for this page (see [Highlights and notes on web pages](../README.md#2-highlights-and-notes-on-web-pages)); you can leave it off while saving.
 
 <p align="center"><img src="../assets/screenshots/step-01-capture-en.png" width="400" alt="Step 1: the capture popup contains the sample paper's extracted title, abstract, source link and selected text"></p>
 
@@ -72,6 +72,6 @@ You have gone from a research topic back to the paper—and the reason you wante
 
 ## What's next
 
-- **Keep reading with highlights.** Turn on **Highlights & notes** on the paper's page, highlight in five colors and add notes; every highlight is gathered on the Notes page. See [Highlights and notes on any web page](../README.md#1-highlights-and-notes-on-any-web-page).
+- **Keep reading with highlights.** Turn on **Highlights & notes** on the paper's page, highlight in five colors and add notes; every highlight is gathered on the Notes page. See [Highlights and notes on web pages](../README.md#2-highlights-and-notes-on-web-pages).
 - **Understand a research direction.** Open a tag's topic analysis to compare its papers on a design-space chart and in a design matrix. See [Topic analysis](../README.md#topic-analysis-compare-the-papers-under-one-tag).
 - **Fuse ideas across tags.** Choose 2–4 tags in Deep exploration. See [Deep exploration](../README.md#deep-exploration-fuse-principles-across-tags-for-new-ideas).

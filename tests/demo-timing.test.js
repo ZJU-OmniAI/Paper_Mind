@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FRAME_RATE, SPEECH_LEAD, shotTiming, locateShotFrames } from '../scripts/demo/timing.mjs';
+import { FRAME_RATE, SPEECH_LEAD, CROSSFADE, shotTiming, editedTimes, locateShotFrames } from '../scripts/demo/timing.mjs';
 
 test('video cuts, narration and subtitles share one frame-based timeline', () => {
   let next = 0;
@@ -52,4 +52,14 @@ test('takes are matched in shot order even when compression shifts a marker towa
   }
   const result = locateShotFrames(Buffer.from(frames), shots);
   assert.deepEqual(result.map(shot => shot.sourceStartFrame), starts);
+});
+
+test('crossfades overlap shots without overlapping narration', () => {
+  let next = 0;
+  const shots = [3.2, 1.4, 5.0].map((duration, index) => { const shot = shotTiming(duration, index, next); next += shot.frameCount; return { ...shot, duration }; });
+  for (let index = 1; index < shots.length; index++) {
+    const previous = editedTimes(shots[index - 1], index - 1), current = editedTimes(shots[index], index);
+    assert.ok(Math.abs(current.start - (previous.end - CROSSFADE)) < 1e-9);
+    assert.ok(current.speechStart - (previous.speechStart + shots[index - 1].duration) >= 0.3);
+  }
 });

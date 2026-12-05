@@ -2,16 +2,20 @@
   "language": "en",
   "voice": {
     "name": "en-US-AndrewNeural",
-    "rate": "-8%",
+    "rate": "-4%",
     "pitch": "-4Hz"
   },
-  "duration": 208.32,
+  "duration": 75.12,
   "resolution": "1920x1080",
   "subtitles": [
     "zh",
     "en"
   ],
   "sync": "ready-frame-cuts",
+  "transition": {
+    "type": "crossfade",
+    "seconds": 0.4
+  },
   "frameRate": 25,
   "scenes": [
     {
@@ -19,60 +23,36 @@
       "start": 0
     },
     {
-      "id": "recall",
-      "start": 13.56
-    },
-    {
       "id": "overview",
-      "start": 21.96
-    },
-    {
-      "id": "highlight",
-      "start": 33.48
+      "start": 5.4399999999999995
     },
     {
       "id": "capture",
-      "start": 65
+      "start": 13.719999999999999
     },
     {
-      "id": "organize",
-      "start": 88.12
+      "id": "highlight",
+      "start": 23.36
     },
     {
       "id": "search",
-      "start": 95.48
-    },
-    {
-      "id": "discovery",
-      "start": 123.08
-    },
-    {
-      "id": "topics",
-      "start": 130.44
+      "start": 39.96
     },
     {
       "id": "aisearch",
-      "start": 138.72
+      "start": 53.28
     },
     {
       "id": "analysis",
-      "start": 148.16
+      "start": 60.00000000000001
     },
     {
       "id": "explore",
-      "start": 162.96
-    },
-    {
-      "id": "models",
-      "start": 180.2
-    },
-    {
-      "id": "data",
-      "start": 188.28
+      "start": 64.92
     },
     {
       "id": "outro",
-      "start": 197.84
+      "start": 69.39999999999999
     }
   ],
   "shots": [
@@ -80,261 +60,141 @@
       "scene": "intro",
       "beat": 0,
       "start": 0,
-      "end": 6.12,
-      "speechStart": 0.16,
-      "speechEnd": 5.776,
-      "sourceStartFrame": 72,
-      "frames": 153
-    },
-    {
-      "scene": "intro",
-      "beat": 1,
-      "start": 6.12,
-      "end": 13.56,
-      "speechStart": 6.28,
-      "speechEnd": 13.216000000000001,
-      "sourceStartFrame": 254,
-      "frames": 186
-    },
-    {
-      "scene": "recall",
-      "beat": 0,
-      "start": 13.56,
-      "end": 21.96,
-      "speechStart": 13.72,
-      "speechEnd": 21.616,
-      "sourceStartFrame": 466,
-      "frames": 210
+      "end": 5.84,
+      "speechStart": 0.24,
+      "speechEnd": 5.256,
+      "sourceStartFrame": 69,
+      "frames": 146
     },
     {
       "scene": "overview",
       "beat": 0,
-      "start": 21.96,
-      "end": 33.48,
-      "speechStart": 22.12,
-      "speechEnd": 33.136,
-      "sourceStartFrame": 705,
-      "frames": 288
+      "start": 5.4399999999999995,
+      "end": 14.12,
+      "speechStart": 5.68,
+      "speechEnd": 13.527999999999999,
+      "sourceStartFrame": 243,
+      "frames": 217
+    },
+    {
+      "scene": "capture",
+      "beat": 0,
+      "start": 13.719999999999999,
+      "end": 20.84,
+      "speechStart": 13.959999999999999,
+      "speechEnd": 20.272,
+      "sourceStartFrame": 517,
+      "frames": 178
+    },
+    {
+      "scene": "capture",
+      "beat": 1,
+      "start": 20.44,
+      "end": 23.76,
+      "speechStart": 20.68,
+      "speechEnd": 23.2,
+      "sourceStartFrame": 749,
+      "frames": 83
     },
     {
       "scene": "highlight",
       "beat": 0,
-      "start": 33.48,
-      "end": 43.04,
-      "speechStart": 33.63999999999999,
-      "speechEnd": 42.71199999999999,
-      "sourceStartFrame": 1035,
-      "frames": 239
+      "start": 23.36,
+      "end": 31.92,
+      "speechStart": 23.599999999999998,
+      "speechEnd": 31.351999999999997,
+      "sourceStartFrame": 887,
+      "frames": 214
     },
     {
       "scene": "highlight",
       "beat": 1,
-      "start": 43.04,
-      "end": 50.64,
-      "speechStart": 43.199999999999996,
-      "speechEnd": 50.303999999999995,
-      "sourceStartFrame": 1320,
-      "frames": 190
+      "start": 31.520000000000003,
+      "end": 35.6,
+      "speechStart": 31.760000000000005,
+      "speechEnd": 35.02400000000001,
+      "sourceStartFrame": 1334,
+      "frames": 102
     },
     {
       "scene": "highlight",
       "beat": 2,
-      "start": 50.64,
-      "end": 56.04,
-      "speechStart": 50.8,
-      "speechEnd": 55.72,
-      "sourceStartFrame": 1747,
-      "frames": 135
-    },
-    {
-      "scene": "highlight",
-      "beat": 3,
-      "start": 56.04,
-      "end": 65,
-      "speechStart": 56.199999999999996,
-      "speechEnd": 64.648,
-      "sourceStartFrame": 3028,
-      "frames": 224
-    },
-    {
-      "scene": "capture",
-      "beat": 0,
-      "start": 65,
-      "end": 75.16,
-      "speechStart": 65.16,
-      "speechEnd": 74.832,
-      "sourceStartFrame": 3307,
-      "frames": 254
-    },
-    {
-      "scene": "capture",
-      "beat": 1,
-      "start": 75.16,
-      "end": 82.32,
-      "speechStart": 75.32,
-      "speechEnd": 81.96799999999999,
-      "sourceStartFrame": 3618,
-      "frames": 179
-    },
-    {
-      "scene": "capture",
-      "beat": 2,
-      "start": 82.32,
-      "end": 88.12,
-      "speechStart": 82.47999999999999,
-      "speechEnd": 87.75999999999999,
-      "sourceStartFrame": 6314,
-      "frames": 145
-    },
-    {
-      "scene": "organize",
-      "beat": 0,
-      "start": 88.12,
-      "end": 95.48,
-      "speechStart": 88.28,
-      "speechEnd": 95.144,
-      "sourceStartFrame": 15637,
-      "frames": 184
+      "start": 35.2,
+      "end": 40.36,
+      "speechStart": 35.440000000000005,
+      "speechEnd": 39.784000000000006,
+      "sourceStartFrame": 1496,
+      "frames": 129
     },
     {
       "scene": "search",
       "beat": 0,
-      "start": 95.48,
-      "end": 103.36,
-      "speechStart": 95.64,
-      "speechEnd": 103.032,
-      "sourceStartFrame": 34557,
-      "frames": 197
-    },
-    {
-      "scene": "search",
-      "beat": 1,
-      "start": 103.36,
-      "end": 110.28,
-      "speechStart": 103.52,
-      "speechEnd": 109.928,
-      "sourceStartFrame": 34824,
+      "start": 39.96,
+      "end": 46.88,
+      "speechStart": 40.2,
+      "speechEnd": 46.29600000000001,
+      "sourceStartFrame": 1681,
       "frames": 173
     },
     {
       "scene": "search",
-      "beat": 2,
-      "start": 110.28,
-      "end": 116.08,
-      "speechStart": 110.44,
-      "speechEnd": 115.744,
-      "sourceStartFrame": 81722,
-      "frames": 145
+      "beat": 1,
+      "start": 46.48,
+      "end": 51,
+      "speechStart": 46.72,
+      "speechEnd": 50.416,
+      "sourceStartFrame": 1917,
+      "frames": 113
     },
     {
       "scene": "search",
-      "beat": 3,
-      "start": 116.08,
-      "end": 123.08,
-      "speechStart": 116.24,
-      "speechEnd": 122.744,
-      "sourceStartFrame": 93675,
-      "frames": 175
-    },
-    {
-      "scene": "discovery",
-      "beat": 0,
-      "start": 123.08,
-      "end": 130.44,
-      "speechStart": 123.24,
-      "speechEnd": 130.10399999999998,
-      "sourceStartFrame": 94200,
-      "frames": 184
-    },
-    {
-      "scene": "topics",
-      "beat": 0,
-      "start": 130.44,
-      "end": 138.72,
-      "speechStart": 130.6,
-      "speechEnd": 138.4,
-      "sourceStartFrame": 94832,
-      "frames": 207
+      "beat": 2,
+      "start": 50.6,
+      "end": 53.68,
+      "speechStart": 50.84,
+      "speechEnd": 53.120000000000005,
+      "sourceStartFrame": 2084,
+      "frames": 77
     },
     {
       "scene": "aisearch",
       "beat": 0,
-      "start": 138.72,
-      "end": 148.16,
-      "speechStart": 138.88,
-      "speechEnd": 147.808,
-      "sourceStartFrame": 95108,
-      "frames": 236
+      "start": 53.28,
+      "end": 60.400000000000006,
+      "speechStart": 53.52,
+      "speechEnd": 59.80800000000001,
+      "sourceStartFrame": 2226,
+      "frames": 178
     },
     {
       "scene": "analysis",
       "beat": 0,
-      "start": 148.16,
-      "end": 156.2,
-      "speechStart": 148.32,
-      "speechEnd": 155.856,
-      "sourceStartFrame": 95514,
-      "frames": 201
-    },
-    {
-      "scene": "analysis",
-      "beat": 1,
-      "start": 156.2,
-      "end": 162.96,
-      "speechStart": 156.35999999999999,
-      "speechEnd": 162.6,
-      "sourceStartFrame": 95772,
-      "frames": 169
+      "start": 60.00000000000001,
+      "end": 65.32,
+      "speechStart": 60.24,
+      "speechEnd": 64.752,
+      "sourceStartFrame": 2555,
+      "frames": 133
     },
     {
       "scene": "explore",
       "beat": 0,
-      "start": 162.96,
-      "end": 172.64,
-      "speechStart": 163.12,
-      "speechEnd": 172.312,
-      "sourceStartFrame": 96022,
-      "frames": 242
-    },
-    {
-      "scene": "explore",
-      "beat": 1,
-      "start": 172.64,
-      "end": 180.2,
-      "speechStart": 172.79999999999998,
-      "speechEnd": 179.856,
-      "sourceStartFrame": 96314,
-      "frames": 189
-    },
-    {
-      "scene": "models",
-      "beat": 0,
-      "start": 180.2,
-      "end": 188.28,
-      "speechStart": 180.35999999999999,
-      "speechEnd": 187.944,
-      "sourceStartFrame": 96555,
-      "frames": 202
-    },
-    {
-      "scene": "data",
-      "beat": 0,
-      "start": 188.28,
-      "end": 197.84,
-      "speechStart": 188.44,
-      "speechEnd": 197.488,
-      "sourceStartFrame": 97139,
-      "frames": 239
+      "start": 64.92,
+      "end": 69.8,
+      "speechStart": 65.16,
+      "speechEnd": 69.216,
+      "sourceStartFrame": 2786,
+      "frames": 122
     },
     {
       "scene": "outro",
       "beat": 0,
-      "start": 197.84,
-      "end": 208.32,
-      "speechStart": 198,
-      "speechEnd": 207.984,
-      "sourceStartFrame": 99096,
-      "frames": 262
+      "start": 69.39999999999999,
+      "end": 75.11999999999999,
+      "speechStart": 69.63999999999999,
+      "speechEnd": 74.53599999999999,
+      "sourceStartFrame": 2935,
+      "frames": 143
     }
   ]
 }

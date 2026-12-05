@@ -1,7 +1,16 @@
 // Edit by recorded frame markers, not by time spent waiting for the browser.
 export const FRAME_RATE = 25;
-export const SPEECH_LEAD = 4 / FRAME_RATE;
-const SHOT_TAIL = 8 / FRAME_RATE;
+export const SPEECH_LEAD = 6 / FRAME_RATE;
+const SHOT_TAIL = 14 / FRAME_RATE;
+// Consecutive shots dissolve into each other. The overlap is shorter than the
+// tail plus the lead, so one sentence never runs into the next.
+export const CROSSFADE = 10 / FRAME_RATE;
+
+// Times on the finished video: each shot starts one crossfade earlier than the last.
+export function editedTimes(shot, position) {
+  const shift = position * CROSSFADE;
+  return { start: shot.start - shift, end: shot.end - shift, speechStart: shot.speechStart - shift };
+}
 
 export function shotTiming(audioDuration, index, outputStartFrame) {
   if (!(audioDuration > 0) || !Number.isInteger(index) || index < 0 || index >= 64 || !Number.isInteger(outputStartFrame) || outputStartFrame < 0) throw new Error('Invalid shot timing');

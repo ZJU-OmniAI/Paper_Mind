@@ -1,40 +1,39 @@
 # Paper_Mind · 功能全景 / Feature tour
 
-**中文配音 · 3:34**
+**中文配音 · 1:14**
 
-https://github.com/user-attachments/assets/30bf82c6-94e2-4e9d-b8b8-3ab71385b77e
+https://github.com/user-attachments/assets/f919448a-83fa-4440-b8f7-0657849a1b14
 
 [下载 MP4](paper-mind-intro-zh.mp4) · [双语 SRT](paper-mind-intro-zh.srt) · [文字稿与章节](transcript.zh-CN.md)
 
-**English narration · 3:28**
+**English narration · 1:15**
 
-https://github.com/user-attachments/assets/89e27178-bfa1-4c76-9fcc-23c7dd8f1f74
+https://github.com/user-attachments/assets/646ca6cb-0d79-49fd-8409-da21fd3a5775
 
 [Download MP4](paper-mind-intro-en.mp4) · [Bilingual SRT](paper-mind-intro-en.srt) · [Transcript and chapters](transcript.en.md)
 
-中文版 3:34，英文版 3:28，1920 × 1080。**两版均将完整的中英双语字幕直接显示在画面中**，无需另外开启字幕。主字幕对应配音语言，下一行为译文；SRT 也包含两种语言。英文版使用英文产品界面。
+中文版 1:14，英文版 1:15，1920 × 1080。画面里只显示配音语言的字幕，保持画面简洁；SRT 字幕文件同时包含中英两种语言。英文版使用英文产品界面。
 
-Both editions show complete Chinese and English subtitles together, burned into the video. The primary line follows the narration language; its translation appears beneath it. Both SRT files are bilingual. Each edition uses the matching interface language.
+Each edition shows subtitles in its narration language only, to keep the frame clean; both SRT files contain Chinese and English. Each edition uses the matching interface language.
 
 ## 内容范围 / Coverage
 
-开场保留阅读后的真实困境：标题和实现细节模糊了，只留下“好像是智能体的优化”“似乎关于 OPD 算法”“可能是 XXX 某个团队出品”这些线索；再用三个标签汇向同一张论文卡片，说明 **一篇论文由多个标签共同描述**。随后一张总览列出 **四大功能**，正片按这四块依次演示，与主页 README 的结构一致：同一篇示例论文先在原网页上被划线、写笔记，再按标签收藏（划过的高亮随之挂到论文下），之后从记得的概念把它找回，最后用 AI 检索与分析整个方向。
+一个镜头只讲一件事。开场用一句话交代“读过却想不起是哪一篇”，接着一张总览列出 **四大功能**，正片按主页 README 的顺序依次演示：同一篇示例论文先 **按标签收藏**，再在它的网页上 **划线、写笔记**（笔记随这篇论文一起收藏），之后从记得的概念 **按标签找回**，最后用 **AI 检索与分析** 整个方向。镜头之间淡入淡出。
 
-The opening keeps the familiar problem: after reading, only clues remain, and three tags converge on one paper. An overview then lists the **four core features**, and the tour follows them in the same order as the README: one demo paper is highlighted and annotated on its own page, saved with tags (its highlights come along), found again from a remembered concept, and finally searched and analyzed with AI. XXX is a placeholder; the opening is an illustration, not an attribution to a real team.
+One idea per shot. A single line sets up the problem, an overview lists the **four core features**, and the tour follows them in the README's order: one demo paper is **saved with tags**, **highlighted and annotated** on its own page (the notes are saved with the paper), **found again** from a remembered concept, and finally explored with **AI search and analysis**. Shots dissolve into each other.
 
 | 章节 | What the tour covers |
 | --- | --- |
-| 总览 · 四大功能 | Four parallel parts: the first three need no model, the fourth uses the model you choose |
-| 01 任意网页划线与笔记 | The popup's per-page switch, the five-color selection toolbar, notes in the margins, and the Notes page with cards for the unsaved page, a commentary clip, a PDF, an alphaXiv note and a blog post |
-| 02 按标签收藏网页与论文 | Authors, year and venue (missing details filled from the paper's identifier), several tags, a one-line memory, the popup's note that the page's 4 highlights will be saved with it, and one paper holding its commentary, clipped text and highlights |
-| 03 按标签回顾论文 | Remembered concept → existing tag (9 → 3) → second tag (3 → 2) → remembered phrase with the original memory highlighted (2 → 1); the tag–paper map; a topic pack |
-| 04 智能化检索与分析 | AI paper search returning candidates with reasons; a topic analysis (design-space chart and design matrix); a Deep exploration fusion map and an idea card |
-| 另外 | Claude Code / Codex through the local bridge or a compatible API; no sign-up, two languages, dark mode and automatic backups |
+| 开场 · 总览 | The forgotten paper; four parallel features — the first three need no model, the fourth uses the model you choose |
+| 01 按标签收藏网页与论文 | One-click capture with two tags on one paper; a one-line memory |
+| 02 网页划线与笔记 | The five-color selection toolbar; notes in the margins; the paper's notes on the Notes page |
+| 03 按标签回顾论文 | Remembered concept → existing tag; two tags narrow 9 → 3 → 2; the remembered sentence finds the paper (→ 1) |
+| 04 智能化检索与分析 | AI paper search with reasons; a topic analysis design-space chart; a Deep exploration fusion map |
 
 ## 配音与素材 / Voice and footage
 
-- 中文：`zh-CN-YunyangNeural`，沉稳男声，语速 `-8%`，音高 `-5Hz`。
-- English: `en-US-AndrewNeural`, warm male voice, rate `-8%`, pitch `-4Hz`.
+- 中文：`zh-CN-YunyangNeural`，沉稳男声，语速 `-4%`，音高 `-5Hz`。
+- English: `en-US-AndrewNeural`, warm male voice, rate `-4%`, pitch `-4Hz`.
 - 两版均做轻微低频修饰、柔和压缩与两遍响度校准，并在重采样后限制峰值，为 AAC 编码保留余量；无背景音乐。
 - 使用 [edge-tts](https://github.com/rany2/edge-tts) 调用在线语音服务，发送的内容仅为本仓库公开的介绍文案。语音合成需要联网，不是全离线制作；未发送个人论文库或凭据。两版均为合成配音。
 
@@ -48,9 +47,9 @@ The opening keeps the familiar problem: after reading, only clues remain, and th
 
 Pages are served inside the browser from the reserved documentation domain `example.org`; every other request is blocked and no personal browser profile is used. The highlighting scenes run the extension's own `highlighter.js` in a synthetic paper page; the only change is skipping its top-frame check so the page can sit in the scaled frame. AI paper search, topic analysis and Deep exploration run through the application's real code against a demo endpoint whose replies are [prewritten examples](../../scripts/demo/ai.mjs); every quoted excerpt is taken from the saved text sent in the request and passes the application's own validation. No live model is called. Tag descriptions and topic analyses are currently generated in Chinese whatever the interface language; the English edition uses English example replies for readability.
 
-每个镜头先完成导航、滚动和界面断言，再设置独立的帧标记。编码时按标记裁出已就绪的画面，去掉操作等待，并用同一条 25 fps 时间轴放置旁白与 SRT；画面先出现 160 毫秒，再开始该段旁白。标记在成片中移除。
+每个镜头先完成导航、滚动和界面断言，再设置独立的帧标记。编码时按标记裁出已就绪的画面，去掉操作等待，相邻镜头以 0.4 秒交叉淡化衔接，并在同一条 25 fps 时间轴上放置旁白与 SRT：画面先出现 240 毫秒再开始该段旁白，两段旁白之间至少留 0.3 秒停顿。标记在成片中移除。
 
-Each shot is prepared and checked before recording its ready-frame marker. The encoder cuts out navigation waits, then places narration and SRT on the same 25 fps edit timeline. The view appears 160 ms before its narration. Frame markers are removed from the finished video.
+Each shot is prepared and checked before recording its ready-frame marker. The encoder cuts out navigation waits, joins neighbouring shots with a 0.4 s crossfade, and places narration and SRT on the same 25 fps edit timeline: each view appears 240 ms before its narration, with at least 0.3 s between sentences. Frame markers are removed from the finished video.
 
 ## 本地重新制作 / Reproduce
 
@@ -88,4 +87,4 @@ DEMO_ENCODE_ONLY=1 npm run demo:video
 - 逐镜头帧定位与时间轴：[timing.mjs](../../scripts/demo/timing.mjs)
 - 成片参数与章节起点：[中文 metadata](production-zh.json) · [English metadata](production-en.json)
 
-成片、封面、SRT 与文字稿输出到本目录；同一次录制还会生成 README 用的 `assets/screenshots/concept-recall-*.png`，以及新功能截图 `highlights-*`、`notes-page-*`、`ai-search-*`、`topic-analysis-*`、`design-matrix-*`、`deep-exploration-*`。音轨、逐镜头检查截图、原始录屏和完整时间轴位于被 Git 忽略的 `dist/demo-v4/`。MP4 使用 H.264 / AAC、1080p 和 faststart；主页通过 GitHub 视频附件直接内嵌播放，仓库中的 MP4 保留用于下载。重新生成成片后，需要重新上传视频附件，并同步更新两份主页 README 与本页中的附件地址；仅替换仓库 MP4 不会更新已上传的附件。production JSON 包含每个镜头的画面、旁白起止时间及原始录像帧位置。
+成片、封面、SRT 与文字稿输出到本目录；同一次录制还会生成 `assets/screenshots/concept-recall-*.png`，以及 README 用的新功能截图 `highlights-*`、`notes-page-*`、`ai-search-*`、`topic-analysis-*`、`design-matrix-*`、`deep-exploration-*`。音轨、逐镜头检查截图、原始录屏和完整时间轴位于被 Git 忽略的 `dist/demo-v4/`。MP4 使用 H.264 / AAC、1080p 和 faststart；主页通过 GitHub 视频附件直接内嵌播放，仓库中的 MP4 保留用于下载。重新生成成片后，需要重新上传视频附件，并同步更新两份主页 README 与本页中的附件地址；仅替换仓库 MP4 不会更新已上传的附件。production JSON 包含每个镜头的画面、旁白起止时间及原始录像帧位置。

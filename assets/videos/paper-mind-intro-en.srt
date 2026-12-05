@@ -1,129 +1,69 @@
 1
-00:00:00,160 --> 00:00:05,776
-You read the paper, but the title and method have faded. Just a few impressions remain.
-读过的论文，标题和方法都模糊了。脑海里，只剩几个印象。
+00:00:00,240 --> 00:00:05,256
+You read the paper, but the title is gone. Only a few impressions remain.
+读过的论文，标题忘了，只剩几个模糊的印象。
 
 2
-00:00:06,280 --> 00:00:13,216
-Something about agent optimization. Perhaps the OPD algorithm. Maybe a paper from a particular team.
-好像是智能体的优化，似乎关于 OPD 算法，可能是某个团队出品。
+00:00:05,680 --> 00:00:13,528
+Paper Mind keeps it within reach: save by tags, highlight and take notes, review by tags, and search with AI.
+Paper Mind 帮你留住它：按标签收藏，划线记笔记，按标签回顾，再用 AI 检索。
 
 3
-00:00:13,720 --> 00:00:21,616
-Paper Mind describes one paper with several tags. Its research direction, method and team are all clues.
-Paper Mind 用多个标签描述同一篇论文。研究方向、方法、团队，都是线索。
+00:00:13,960 --> 00:00:20,272
+First, save by tags: papers and pages in one click, with several tags each.
+第一，按标签收藏：论文和网页一键收藏，一篇可以有多个标签。
 
 4
-00:00:22,120 --> 00:00:33,136
-Paper Mind has four parts: highlights and notes on any web page, saving pages and papers by tags, reviewing by tags, and AI search and analysis.
-Paper Mind 分四块：任意网页划线笔记，按标签收藏网页与论文，按标签回顾，以及智能化检索与分析。
+00:00:20,680 --> 00:00:23,200
+Add one sentence on why it matters to you.
+再用一句话，记下为什么关注它。
 
 5
-00:00:33,640 --> 00:00:42,712
-First, highlights and notes on any web page: click the Paper Mind icon to turn them on for this page. Until then, they stay out of the way.
-第一块，任意网页划线笔记：点 Paper Mind 图标，为这一页打开划线笔记，不打开就不打扰。
+00:00:23,600 --> 00:00:31,352
+Second, highlights and notes: select text and highlight it in five colors, for key points, methods or doubts.
+第二，网页划线笔记：选中文字，五种颜色标出重点、方法和存疑。
 
 6
-00:00:43,200 --> 00:00:50,304
-Select text, and five colors mark key points, methods, results, doubts and ideas.
-选中文字，五种颜色分别标出重点、方法、数据、存疑和灵感。
+00:00:31,760 --> 00:00:35,024
+Notes sit beside the text, like margin comments.
+笔记像批注一样，排在正文两侧。
 
 7
-00:00:50,800 --> 00:00:55,720
-Notes sit in the margins like comments, and your highlights are still there next time.
-笔记像批注一样排在正文两侧；下次打开，高亮还在原来的位置。
+00:00:35,440 --> 00:00:39,784
+Your notes are saved with the paper and gathered by article on the Notes page.
+这些笔记也随论文一起收藏，在笔记页按文章汇总。
 
 8
-00:00:56,200 --> 00:01:04,648
-Pages you have not saved can be highlighted too, and every highlight gathers by article on the Notes page, with alphaXiv notes synced in.
-没收藏的页面也能划。所有高亮按文章汇总到笔记页，还能同步 alphaXiv 笔记。
+00:00:40,200 --> 00:00:46,296
+Third, review by tags: start from a concept you remember and find an existing tag.
+第三，按标签回顾：只记得一个概念，就从已有标签找起。
 
 9
-00:01:05,160 --> 00:01:14,832
-Second, saving by tags: authors, year and venue come in automatically, and missing details can be filled in from the paper’s identifier.
-第二块，按标签收藏：作者、年份和出处自动带入，缺失的信息还能按论文编号补全。
+00:00:46,720 --> 00:00:50,416
+Combine two tags, and the list narrows step by step.
+组合两个标签，范围一步步缩小。
 
 10
-00:01:15,320 --> 00:01:21,968
-Give this paper several tags. This example is about both agent optimization and evaluation.
-再给同一篇论文选上多个标签。这里既是智能体优化，也关注评估与可靠性。
+00:00:50,840 --> 00:00:53,120
+Your own sentence tells you it is the one.
+看到当时那句话，就认出了它。
 
 11
-00:01:22,480 --> 00:01:27,760
-Add one sentence about why it mattered to you. The highlights you made come along with the paper.
-再用一句话，留下你当时关注它的理由。刚才划的高亮，也会一起挂到这篇论文下。
+00:00:53,520 --> 00:00:59,808
+Fourth, AI search: describe what you remember, and AI finds papers and explains why.
+第四，智能检索：描述印象，AI 找出论文并说明理由。
 
 12
-00:01:28,280 --> 00:01:35,144
-Commentary, saved article text and highlights all stay with the same paper, ready when you come back.
-相关解读、剪藏正文和高亮笔记，都归在同一篇论文里，回看时一目了然。
+00:01:00,240 --> 00:01:04,752
+Topic analysis compares the design ideas of papers in one direction.
+专题分析，比较同一方向论文的设计理念。
 
 13
-00:01:35,640 --> 00:01:43,032
-Third, reviewing by tags: if you only remember agent optimization, start there to find an existing tag.
-第三块，按标签回顾：只记得智能体优化，就从这个概念找到已有标签。
+00:01:05,160 --> 00:01:09,216
+Deep exploration fuses different directions into new ideas.
+深度探索，把不同方向融合成新想法。
 
 14
-00:01:43,520 --> 00:01:49,928
-That tag finds three related papers. Suggestions show which clue can narrow them further.
-选中这个标签，先找到三篇相关论文。系统会提示还能怎样缩小范围。
-
-15
-00:01:50,440 --> 00:01:55,744
-Add evaluation. Only papers with both tags remain: two papers.
-再选评估与可靠性，只看同时包含两个标签的论文，就剩两篇。
-
-16
-00:01:56,240 --> 00:02:02,744
-Search a remembered phrase. Your own sentence and matching notes make it clear: that is the one.
-再搜一点记得的内容，看到当时那句话和命中笔记：对，就是这篇。
-
-17
-00:02:03,240 --> 00:02:10,104
-The map shows both sides: one tag can link many papers, and one paper can have several tags.
-标签映射还能看到：一个标签关联多篇论文，一篇论文也有多个标签。
-
-18
-00:02:10,600 --> 00:02:18,400
-Topic packs use inclusion and exclusion tags to collect relevant papers automatically for your next reading group.
-用包含和排除标签组成主题包，自动汇集相关论文，为下一次组会做准备。
-
-19
-00:02:18,880 --> 00:02:27,808
-Fourth, AI search and analysis: describe what you remember, and the model finds related papers in your library and explains why.
-第四块，智能化检索与分析：直接描述印象，大模型从论文库里找出相关论文，并说明理由。
-
-20
-00:02:28,320 --> 00:02:35,856
-Topic analysis compares the design thinking of papers under one tag. Closer on the chart means closer in design.
-专题分析比较同一标签下论文的设计理念：在图上离得越近，思路越接近。
-
-21
-00:02:36,360 --> 00:02:42,600
-In the design matrix, the same color means the same design choice, so differences stand out.
-对照表里，同色就是同一种设计选择，分歧在哪一眼可见。
-
-22
-00:02:43,120 --> 00:02:52,312
-Deep exploration fuses the design principles of two to four tags. The fusion map shows which principles each idea borrows.
-深度探索把两到四个标签的设计理念交叉融合，融合图标出每个想法借用了哪些理念。
-
-23
-00:02:52,800 --> 00:02:59,856
-Each idea explains how the principles combine and what to test, and you can keep discussing it with your research agent.
-每个想法都说明怎样融合、要检验什么假设，还能继续和研究智能体讨论。
-
-24
-00:03:00,360 --> 00:03:07,944
-Connect Claude Code or Codex on your machine with your choice of model and effort, or use a compatible model API.
-接入本机的 Claude Code 或 Codex，自选模型与思考强度；也可以用兼容的模型 API。
-
-25
-00:03:08,440 --> 00:03:17,488
-No sign-up, and the basics need no model. Your library stays local, with two languages, dark mode and automatic backups.
-无需注册，基础功能不用模型；论文库留在本地，支持中英文界面、深色模式和自动备份。
-
-26
-00:03:18,000 --> 00:03:27,984
-Paper Mind. Highlight any page, save and review papers by tags, and let AI help you understand a field. Open source and lightweight.
-Paper Mind：任意网页划线笔记，按标签收藏与回顾，再用智能检索读懂一个方向。开源，轻量，从下一篇开始。
+00:01:09,640 --> 00:01:14,536
+Paper Mind. Open source, lightweight, and ready for your next paper.
+Paper Mind，开源、轻量，从下一篇论文开始。

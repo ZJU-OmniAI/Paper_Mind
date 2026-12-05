@@ -4,9 +4,9 @@
 
 <h1>Paper_Mind</h1>
 
-<h3>Highlight any page · Save by tags · Review by tags · AI search</h3>
+<h3>Save by tags · Highlight and annotate · Review by tags · AI search</h3>
 
-<p>A lightweight Chrome extension for papers and web pages: highlight and annotate any page, save pages and papers with tags, find what you read through the concepts you remember, and let a model search and analyze a whole research direction.</p>
+<p>A lightweight Chrome extension for papers and web pages: save pages and papers with tags, highlight and annotate them with notes that are saved along with the paper, find what you read through the concepts you remember, and let a model search and analyze a whole research direction.</p>
 
 [![Version](https://img.shields.io/badge/version-1.7.0-0c7d72.svg)](CHANGELOG.md)
 [![Chrome Extension](https://img.shields.io/badge/Chrome-Manifest_V3-4285F4.svg)](extension/manifest.json)
@@ -22,9 +22,9 @@ After reading a paper, its title and method can fade from memory. What remains m
 
 ## Demo
 
-English narration · **3:28** · Chinese and English subtitles. The tour follows the four core features in order: highlight a paper page, save it with tags, find it again from a remembered concept, then search and analyze with AI.
+English narration and subtitles · **1:15**. One idea per shot, following the four core features in order: save a paper with tags, highlight and annotate its page, find it again from a remembered concept, then search and analyze with AI.
 
-https://github.com/user-attachments/assets/89e27178-bfa1-4c76-9fcc-23c7dd8f1f74
+https://github.com/user-attachments/assets/646ca6cb-0d79-49fd-8409-da21fd3a5775
 
 [Download video](assets/videos/paper-mind-intro-en.mp4) · [Subtitles](assets/videos/paper-mind-intro-en.srt) · [Transcript with chapters](assets/videos/transcript.en.md)
 
@@ -32,8 +32,8 @@ https://github.com/user-attachments/assets/89e27178-bfa1-4c76-9fcc-23c7dd8f1f74
 
 | | Feature | What you can do |
 | :---: | --- | --- |
-| **1** | **[Highlights and notes on any web page](#1-highlights-and-notes-on-any-web-page)** | Highlight web pages, WeChat articles and PDFs in five colors and add notes that can sit in the margins like comments; they are still there when you come back. Pages you have not saved can be highlighted too. The Notes page gathers every highlight by article, and your private alphaXiv notes can be synced in. |
-| **2** | **[Save pages and papers with tags](#2-save-pages-and-papers-with-tags)** | Save papers, blog posts and WeChat articles in one click. Authors, year and venue are read from the page or filled in from arXiv / OpenReview / DOI identifiers; article text is clipped to Markdown with images kept locally. Give each item several tags and one sentence in your own words. |
+| **1** | **[Save pages and papers with tags](#1-save-pages-and-papers-with-tags)** | Save papers, blog posts and WeChat articles in one click. Authors, year and venue are read from the page or filled in from arXiv / OpenReview / DOI identifiers; article text is clipped to Markdown with images kept locally. Give each item several tags and one sentence in your own words. |
+| **2** | **[Highlights and notes on web pages](#2-highlights-and-notes-on-web-pages)** | Highlight web pages, WeChat articles and PDFs in five colors and add notes that sit in the margins like comments; they are still there when you come back. **Your notes are saved with the paper**: paper details and the Notes page gather them by article, and your private alphaXiv notes can be synced in. |
 | **3** | **[Review papers by tags](#3-review-papers-by-tags)** | Start from a concept you remember, follow existing tags and narrow the results with exact counts until you recognize your own sentence. Revisit a direction with the tag–paper map, related papers, reading status and topic packs. |
 | **4** | **[AI search and analysis](#4-ai-search-and-analysis)** | Describe a vague memory and let a model match existing tags or find papers. Topic analysis compares the design thinking of the papers under one tag; Deep exploration fuses the principles of 2–4 tags into testable ideas. |
 
@@ -67,20 +67,7 @@ To update an existing installation, update the local project files, click **Relo
 
 > Videos and screenshots use the actual interface with an isolated sample library. Paper details, notes and AI output are demonstration content. The [feature reference](docs/features.zh-CN.md) (Chinese) covers every option.
 
-### 1. Highlights and notes on any web page
-
-<p align="center"><img src="assets/screenshots/highlights-en.png" width="49%" alt="Highlights in four colors on a paper page, with notes beside the text like margin comments"> <img src="assets/screenshots/notes-page-en.png" width="49%" alt="The Notes page with one folded card per article from web pages, PDFs and alphaXiv"></p>
-
-1. **Turn it on for a page.** On a web page, a WeChat article or a PDF open in the LLM_in_PDF reader, click the Paper_Mind icon and switch on **🖍 Highlights & notes**. Pages you have not turned on stay untouched; pages that already have highlights turn on by themselves. Settings can turn it on for every page instead.
-2. **Select text.** A small Paper_Mind icon appears; hover it to pick one of five colors: **Key point, Method, Results, Doubt, Idea** (rename them in Settings), add a note, or copy the quote with its source.
-3. **Read your notes in context.** Notes open when you click a highlight, or sit **in the margins** beside their sentences. Highlights come back when you reopen the page, found again by their text and surrounding words even after small edits; any that cannot be placed are listed under “Not found on page”.
-4. **Review them on the Notes page.** One folded card per article (a saved paper with all its materials, or an unsaved page), with color, source and tag filters, search, sorting, Markdown export and deleting an article's notes after a confirmation.
-
-- **Shortcuts:** `Option/Alt+Shift+H` highlights the selection, `Option/Alt+Shift+N` opens the page's notes and `Option/Alt+Shift+M` switches margin notes on or off; the context menu offers **Highlight** and **Highlight with note**.
-- **With your library:** pages you have not saved can be highlighted too, and saving attaches their highlights to the new paper. Paper details list every highlight by material, you can keep highlighting inside clipped text, and library search also matches highlights and notes.
-- **alphaXiv and PDFs:** **Sync alphaXiv notes** reads your private alphaXiv notes through the alphaXiv sign-in already in your browser, changes nothing there, and attaches them to the saved paper with the same arXiv ID. PDF highlighting needs the matching LLM_in_PDF update from LLM_in_Work.
-
-### 2. Save pages and papers with tags
+### 1. Save pages and papers with tags
 
 <p align="center"><img src="assets/screenshots/step-03-ready-to-save-en.png" width="320" alt="Capture popup with paper details, two tags, a one-line memory and the reading status"></p>
 
@@ -93,6 +80,21 @@ Open a paper or any page → click Paper_Mind → check its details → choose t
 - **Web clipping:** WeChat articles, blogs, Zhihu answers and any other page can be saved whole; the text becomes Markdown and images are downloaded to a local folder, so the clip survives if the original disappears.
 - **One paper, several materials:** a paper and its commentary are matched by arXiv ID, DOI or title and, after you confirm, kept as one entry; each material keeps its own title, source and images.
 - **One paper can have many tags; one tag can link to many papers.** You can also save without tags and organize the paper later from Unsorted.
+
+### 2. Highlights and notes on web pages
+
+<p align="center"><img src="assets/screenshots/highlights-en.png" width="49%" alt="Highlights in four colors on a paper page, with notes beside the text like margin comments"> <img src="assets/screenshots/notes-page-en.png" width="49%" alt="The Notes page with one folded card per article from web pages, PDFs and alphaXiv"></p>
+
+Highlight and annotate any web page, and **your notes are saved along with the paper**: on a saved page they belong to that paper right away; on a page you have not saved yet they come along when you save it.
+
+1. **Turn it on for a page.** On a web page, a WeChat article or a PDF open in the LLM_in_PDF reader, click the Paper_Mind icon and switch on **🖍 Highlights & notes**. Pages you have not turned on stay untouched; pages that already have highlights turn on by themselves. Settings can turn it on for every page instead.
+2. **Select text.** A small Paper_Mind icon appears; hover it to pick one of five colors: **Key point, Method, Results, Doubt, Idea** (rename them in Settings), add a note, or copy the quote with its source.
+3. **Read your notes in context.** Notes open when you click a highlight, or sit **in the margins** beside their sentences. Highlights come back when you reopen the page, found again by their text and surrounding words even after small edits; any that cannot be placed are listed under “Not found on page”.
+4. **Review them on the Notes page.** One folded card per article (a saved paper with all its materials, or an unsaved page), with color, source and tag filters, search, sorting, Markdown export and deleting an article's notes after a confirmation.
+
+- **Shortcuts:** `Option/Alt+Shift+H` highlights the selection, `Option/Alt+Shift+N` opens the page's notes and `Option/Alt+Shift+M` switches margin notes on or off; the context menu offers **Highlight** and **Highlight with note**.
+- **Saved with the paper:** paper details list every highlight by material (the page, each clip, the PDF), you can keep highlighting inside clipped text, library search matches highlights and notes, and JSON backups include them.
+- **alphaXiv and PDFs:** **Sync alphaXiv notes** reads your private alphaXiv notes through the alphaXiv sign-in already in your browser, changes nothing there, and attaches them to the saved paper with the same arXiv ID. PDF highlighting needs the matching LLM_in_PDF update from LLM_in_Work.
 
 ### 3. Review papers by tags
 
